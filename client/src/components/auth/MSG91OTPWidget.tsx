@@ -70,7 +70,9 @@ export function MSG91OTPWidget({ phone, onSuccess, onError }: MSG91OTPWidgetProp
     const configuration = {
       widgetId,
       tokenAuth,
-      identifier: cleanPhone,
+      // No `identifier` here: MSG91's script auto-sends an OTP when one is configured, and we
+      // already call window.sendOtp() below — passing both sent two OTPs per attempt, so the
+      // code the customer typed often didn't match the latest request and attempts ran out.
       exposeMethods: "true",
       success: (data: any) => {
         console.log("MSG91 widget initialized");
