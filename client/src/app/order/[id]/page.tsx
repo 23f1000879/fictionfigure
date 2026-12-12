@@ -311,7 +311,7 @@ export default function OrderDetailPage() {
                   <div className="flex space-x-4 items-center min-w-0 flex-1">
                     <div className="relative w-16 h-16 sm:w-20 sm:h-20 bg-[#17191F] shrink-0 border border-white/[0.08] rounded-xl overflow-hidden p-1">
                       {item.image ? (
-                        <Image src={item.image} alt={item.title} fill className="object-contain p-1" />
+                        <Image src={item.image} alt={item.title} fill sizes="80px" className="object-contain p-1" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-[10px] text-[#9A9DA5]">
                           No Image

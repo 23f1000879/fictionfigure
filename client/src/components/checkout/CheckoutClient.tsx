@@ -476,7 +476,7 @@ export function CheckoutClient() {
               {cart.map((item) => (
                 <div key={item.variantId} className="flex space-x-3 items-center">
                   <div className="relative w-12 h-12 bg-[#0D0E12] shrink-0 border border-white/[0.08] rounded-md overflow-hidden p-0.5">
-                    {item.image && <Image src={item.image} alt={item.title} fill className="object-contain p-0.5" />}
+                    {item.image && <Image src={item.image} alt={item.title} fill sizes="80px" className="object-contain p-0.5" />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <h5 className="font-semibold text-[#F7F7F5] truncate">{item.title}</h5>
@@ -607,7 +607,7 @@ export function CheckoutClient() {
                       <div key={item.variantId} className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
                         <div className="flex items-center space-x-3 min-w-0 flex-1">
                           <div className="relative w-12 h-12 bg-[#0D0E12] shrink-0 border border-white/[0.08] rounded-md overflow-hidden p-0.5">
-                            {item.image && <Image src={item.image} alt={item.title} fill className="object-contain p-0.5" />}
+                            {item.image && <Image src={item.image} alt={item.title} fill sizes="80px" className="object-contain p-0.5" />}
                           </div>
                           <div className="min-w-0 flex-1 space-y-0.5">
                             <h5 className="font-semibold text-[#F7F7F5] truncate">{item.title}</h5>
@@ -1061,7 +1061,7 @@ export function CheckoutClient() {
                 {cart.map((item) => (
                   <div key={item.variantId} className="flex space-x-3 items-center text-xs">
                     <div className="relative w-14 h-14 bg-[#0D0E12] shrink-0 border border-white/[0.08] rounded-md overflow-hidden p-0.5">
-                      {item.image && <Image src={item.image} alt={item.title} fill className="object-contain p-0.5" />}
+                      {item.image && <Image src={item.image} alt={item.title} fill sizes="80px" className="object-contain p-0.5" />}
                     </div>
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <h5 className="font-semibold text-[#F7F7F5] truncate">{item.title}</h5>

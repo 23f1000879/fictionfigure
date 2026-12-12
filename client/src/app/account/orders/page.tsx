@@ -258,7 +258,7 @@ export default function AccountOrdersPage() {
                       {/* Product Thumbnail */}
                       <div className="relative w-16 h-16 sm:w-20 sm:h-20 bg-[#17191F] border border-white/[0.08] rounded-xl shrink-0 overflow-hidden flex items-center justify-center p-1">
                         {primaryImage ? (
-                          <Image src={primaryImage} alt={o.firstItemTitle || "Product"} fill className="object-contain p-1" />
+                          <Image src={primaryImage} alt={o.firstItemTitle || "Product"} fill sizes="80px" className="object-contain p-1" />
                         ) : (
                           <Package className="w-6 h-6 text-[#9A9DA5] opacity-50" />
                         )}

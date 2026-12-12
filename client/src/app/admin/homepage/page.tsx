@@ -167,7 +167,7 @@ export default function AdminHomepageCMSPage() {
 
     try {
       const token = localStorage.getItem("fictionfigure_token");
-      const res = await fetch(`${API_BASE}/admin/upload`, {
+      const res = await fetch(`${API_BASE}/admin/uploads/site-image`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: formData,

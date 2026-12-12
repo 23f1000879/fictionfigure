@@ -497,7 +497,7 @@ ${itemsList}`;
                           >
                             <div className="flex items-center space-x-3 min-w-0 flex-1">
                               <div className="relative w-12 h-12 bg-[#17191F] shrink-0 border border-white/[0.08] overflow-hidden">
-                                {p.imageUrl && <Image src={p.imageUrl} alt={p.name} fill className="object-cover" />}
+                                {p.imageUrl && <Image src={p.imageUrl} alt={p.name} fill sizes="80px" className="object-cover" />}
                               </div>
                               <div className="min-w-0 flex-1">
                                 <span className="text-[9px] uppercase font-bold text-[#9A9DA5] block">{p.brand}</span>
