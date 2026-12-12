@@ -22,6 +22,10 @@ export function MSG91OTPWidget({ phone, onSuccess, onError }: MSG91OTPWidgetProp
   const [otpDigits, setOtpDigits] = useState<string[]>(["", "", "", "", "", ""]);
   const [verifying, setVerifying] = useState(false);
   const [msgSent, setMsgSent] = useState(false);
+  // Set once MSG91 accepts the code: the parent is now signing the user in, so the button stays
+  // locked (a second tap would make MSG91 answer "otp already verified").
+  const [verified, setVerified] = useState(false);
+  const verifiedRef = useRef(false);
 
   const inputRefs = [
     useRef<HTMLInputElement>(null),
@@ -212,6 +216,7 @@ export function MSG91OTPWidget({ phone, onSuccess, onError }: MSG91OTPWidgetProp
 
   const handleManualVerifySubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (verifying || verifiedRef.current) return;
     const cleanCode = otpDigits.join("");
 
     if (cleanCode.length !== 6) {
@@ -229,7 +234,6 @@ export function MSG91OTPWidget({ phone, onSuccess, onError }: MSG91OTPWidgetProp
         (window as any).verifyOtp(
           cleanCode,
           (data: any) => {
-            setVerifying(false);
             console.log("MSG91 OTP verification succeeded");
             const accessToken =
               typeof data === "string"
@@ -238,8 +242,11 @@ export function MSG91OTPWidget({ phone, onSuccess, onError }: MSG91OTPWidgetProp
             const resReqId = data?.reqId || data?.req_id || reqIdRef.current || undefined;
 
             if (accessToken) {
+              verifiedRef.current = true;
+              setVerified(true);
               onSuccess({ accessToken, reqId: resReqId });
             } else {
+              setVerifying(false);
               onError("MSG91 access token missing in verification response.");
             }
           },
@@ -247,6 +254,8 @@ export function MSG91OTPWidget({ phone, onSuccess, onError }: MSG91OTPWidgetProp
             setVerifying(false);
             console.error("MSG91 OTP verification failed");
             const rawMsg = (err?.message || "").toLowerCase();
+            // Already accepted (e.g. a duplicate tap): sign-in is in progress, not an error.
+            if (rawMsg.includes("already verif")) return;
             if (rawMsg.includes("invalid") || rawMsg.includes("7053")) {
               onError("That code doesn't match. Please check the SMS and try again.");
             } else if (rawMsg.includes("expire")) {
@@ -271,6 +280,9 @@ export function MSG91OTPWidget({ phone, onSuccess, onError }: MSG91OTPWidgetProp
   const handleResend = () => {
     if (resendTimer > 0 || resendAttempts <= 0) return;
     setResendAttempts((prev) => prev - 1);
+    verifiedRef.current = false;
+    setVerified(false);
+    setVerifying(false);
     setResendTimer(38);
     setOtpDigits(["", "", "", "", "", ""]);
     inputRefs[0].current?.focus();
@@ -342,13 +354,13 @@ export function MSG91OTPWidget({ phone, onSuccess, onError }: MSG91OTPWidgetProp
 
           <button
             type="submit"
-            disabled={verifying || fullCodeLength !== 6}
+            disabled={verifying || verified || fullCodeLength !== 6}
             className="w-full py-4 bg-[#F5C518] text-[#08090B] font-semibold text-xs uppercase tracking-widest hover:bg-[#FFD43B] disabled:opacity-40 transition-colors flex items-center justify-center space-x-2 rounded-[6px]"
           >
-            {verifying ? (
+            {verifying || verified ? (
               <div className="flex items-center space-x-2">
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>VERIFYING...</span>
+                <span>{verified ? "VERIFIED · SIGNING YOU IN..." : "VERIFYING..."}</span>
               </div>
             ) : (
               <>
