@@ -98,7 +98,7 @@ export function MSG91OTPWidget({ phone, onSuccess, onError }: MSG91OTPWidgetProp
               cleanPhone,
               (res: any) => {
                 setMsgSent(true);
-                const reqId = res?.reqId || res?.req_id || res?.requestId || (typeof res === "string" ? res : null);
+                const reqId = res?.reqId || res?.req_id || res?.requestId || res?.message || (typeof res === "string" ? res : null);
                 if (reqId) reqIdRef.current = reqId;
               },
               (err: any) => onError(err?.message || "Failed to dispatch SMS OTP. Please try again.")
@@ -138,7 +138,7 @@ export function MSG91OTPWidget({ phone, onSuccess, onError }: MSG91OTPWidgetProp
                 (res: any) => {
                   setMsgSent(true);
                   console.log("MSG91 OTP dispatched successfully");
-                  const reqId = res?.reqId || res?.req_id || res?.requestId || (typeof res === "string" ? res : null);
+                  const reqId = res?.reqId || res?.req_id || res?.requestId || res?.message || (typeof res === "string" ? res : null);
                   if (reqId) {
                     reqIdRef.current = reqId;
                   }
@@ -278,8 +278,9 @@ export function MSG91OTPWidget({ phone, onSuccess, onError }: MSG91OTPWidgetProp
     if (typeof (window as any).retryOtp === "function") {
       try {
         console.log("Resending MSG91 OTP...");
+        // MSG91 requires a channel when methods are exposed: "11" = SMS ("12" WhatsApp, "4" voice).
         (window as any).retryOtp(
-          null,
+          "11",
           (res: any) => {
             setMsgSent(true);
             console.log("MSG91 OTP resend succeeded");
