@@ -5,6 +5,7 @@ import { prisma } from "../db.js";
 import { requireAuth, requireAdmin } from "../middleware/auth.js";
 
 const router = Router();
+const MAX_REVIEW_TITLE = 150;
 
 /**
  * Helper function to recalculate product rating average and count
@@ -233,6 +234,9 @@ router.post("/product/:productId", requireAuth, async (req: any, res) => {
     if (comment && String(comment).length > 2000) {
       return res.status(400).json({ error: "Review comment cannot exceed 2000 characters." });
     }
+    if (title && String(title).length > MAX_REVIEW_TITLE) {
+      return res.status(400).json({ error: `Review title cannot exceed ${MAX_REVIEW_TITLE} characters.` });
+    }
 
     // Resolve productId if slug was passed
     let targetProduct = await prisma.product.findUnique({
@@ -366,7 +370,12 @@ router.patch("/:reviewId", requireAuth, async (req: any, res) => {
       updateData.rating = Math.round(numRating);
     }
 
-    if (title !== undefined) updateData.title = title ? String(title).trim() : null;
+    if (title !== undefined) {
+      if (title && String(title).length > MAX_REVIEW_TITLE) {
+        return res.status(400).json({ error: `Review title cannot exceed ${MAX_REVIEW_TITLE} characters.` });
+      }
+      updateData.title = title ? String(title).trim() : null;
+    }
     if (comment !== undefined) {
       if (comment && String(comment).length > 2000) {
         return res.status(400).json({ error: "Review comment cannot exceed 2000 characters." });

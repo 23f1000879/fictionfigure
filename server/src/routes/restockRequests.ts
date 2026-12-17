@@ -3,6 +3,8 @@ import { prisma } from "../db.js";
 import { requireAuth, requireAdmin } from "../middleware/auth.js";
 
 const router = Router();
+// Same ceiling as a cart line, so one request can't skew the admin demand analytics.
+const MAX_RESTOCK_QTY = 99;
 
 /**
  * CUSTOMER ENDPOINTS
@@ -18,7 +20,7 @@ router.post("/", requireAuth, async (req: any, res: any) => {
       return res.status(400).json({ success: false, error: "Product ID is required." });
     }
 
-    const desiredQty = Math.max(1, parseInt(quantity, 10) || 1);
+    const desiredQty = Math.min(MAX_RESTOCK_QTY, Math.max(1, parseInt(quantity, 10) || 1));
 
     const product = await prisma.product.findUnique({
       where: { id: productId },
@@ -138,7 +140,7 @@ router.patch("/:id", requireAuth, async (req: any, res: any) => {
       return res.status(400).json({ success: false, error: "Only pending requests can be updated." });
     }
 
-    const desiredQty = Math.max(1, parseInt(quantity, 10) || 1);
+    const desiredQty = Math.min(MAX_RESTOCK_QTY, Math.max(1, parseInt(quantity, 10) || 1));
 
     const updated = await prisma.restockRequest.update({
       where: { id },

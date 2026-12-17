@@ -29,8 +29,21 @@ export function allowAttempt(key: string, max: number, windowMs: number): boolea
   return bucket.count <= max;
 }
 
+/**
+ * Client IP for rate limiting. The API sits behind Cloudflare, which sets CF-Connecting-IP to the
+ * real visitor IP and overwrites any value the visitor sends, so it can't be faked like the
+ * first X-Forwarded-For entry can. Falls back to the previous behaviour when it is absent.
+ */
 export const clientIp = (req: any): string =>
-  String(req.headers?.["x-forwarded-for"] || req.ip || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
+  String(
+    req.headers?.["cf-connecting-ip"] ||
+      req.headers?.["x-forwarded-for"] ||
+      req.ip ||
+      req.socket?.remoteAddress ||
+      "unknown"
+  )
+    .split(",")[0]
+    .trim();
 
 export const TOO_MANY_ATTEMPTS = "Too many attempts. Please wait a few minutes and try again.";
 

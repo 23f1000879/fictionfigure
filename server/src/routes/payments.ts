@@ -1,10 +1,13 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../db.js";
+import { requireAuth } from "../middleware/auth.js";
 
 const router = Router();
 
 // GET /api/payments/status/:orderNumber — Fetch Payment Status for Order
-router.get("/status/:orderNumber", async (req: Request, res: Response) => {
+// Signed-in owner (or admin) only: order numbers are guessable and the reply includes the amount
+// and the UPI transaction reference.
+router.get("/status/:orderNumber", requireAuth, async (req: Request & { user?: any }, res: Response) => {
   try {
     const { orderNumber } = req.params;
     const order = await prisma.order.findFirst({
@@ -12,7 +15,7 @@ router.get("/status/:orderNumber", async (req: Request, res: Response) => {
       include: { payments: true },
     });
 
-    if (!order) {
+    if (!order || (order.userId !== req.user?.id && req.user?.role !== "ADMIN")) {
       return res.status(404).json({ error: "Order not found" });
     }
 
