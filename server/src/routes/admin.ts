@@ -1756,6 +1756,8 @@ router.post("/settings", async (req, res) => {
         create: { key, value: String(value) },
       });
     }
+    // Storefront reads settings through a 30s cache; drop it so changes (e.g. COD on/off) show at once.
+    clearSettingsCache();
 
     res.json({ success: true, section, message: "Settings saved successfully." });
   } catch (err: any) {

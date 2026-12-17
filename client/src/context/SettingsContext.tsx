@@ -58,6 +58,8 @@ export interface StoreSettingsContextType {
   cinematicBackgroundUrl: string;
   upiId: string;
   upiQrUrl: string;
+  /** Cash on Delivery offered at checkout (admin: Settings → Payments). */
+  codEnabled: boolean;
   isLoading: boolean;
   refetchSettings: () => Promise<void>;
 }
@@ -79,6 +81,7 @@ const DEFAULT_CONTEXT: StoreSettingsContextType = {
   cinematicBackgroundUrl: "",
   upiId: "fictionfigure@upi",
   upiQrUrl: "",
+  codEnabled: true,
   isLoading: true,
   refetchSettings: async () => {},
 };
@@ -102,6 +105,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [cinematicBackgroundUrl, setCinematicBackgroundUrl] = useState<string>("");
   const [upiId, setUpiId] = useState<string>("fictionfigure@upi");
   const [upiQrUrl, setUpiQrUrl] = useState<string>("");
+  const [codEnabled, setCodEnabled] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const applySettingsData = (data: any) => {
@@ -151,6 +155,9 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     } else if (data.settings && typeof data.settings.upi_qr_url === "string") {
       setUpiQrUrl(data.settings.upi_qr_url);
     }
+    if (data.settings && data.settings.cod_enabled !== undefined) {
+      setCodEnabled(String(data.settings.cod_enabled).trim().toLowerCase() !== "false");
+    }
   };
 
   const fetchSettings = async (force = false) => {
@@ -183,6 +190,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         cinematicBackgroundUrl,
         upiId,
         upiQrUrl,
+        codEnabled,
         isLoading,
         refetchSettings: fetchSettings,
       }}

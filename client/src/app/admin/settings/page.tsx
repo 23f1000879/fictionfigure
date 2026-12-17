@@ -21,6 +21,7 @@ import {
   Info,
   QrCode,
   CreditCard,
+  Banknote,
 } from "lucide-react";
 import { API_BASE, adminFetch } from "@/lib/api";
 import { formatPrice } from "@/lib/utils";
@@ -1459,6 +1460,79 @@ export default function AdminSettingsPage() {
               </div>
             </div>
           </div>
+
+          {/* 6. CASH ON DELIVERY */}
+          {(() => {
+            // Missing/empty means enabled (the store's existing behaviour); only "false" turns it off.
+            const codOn = String(settings.cod_enabled ?? "true").trim().toLowerCase() !== "false";
+            return (
+              <div className="bg-white border border-[#E5E5E2] p-6 space-y-6">
+                <div className="flex items-center justify-between border-b border-[#E5E5E2] pb-4">
+                  <div className="flex items-center space-x-3">
+                    <div className="p-2 bg-[#F7F7F5] rounded border border-[#E5E5E2]">
+                      <Banknote className="w-5 h-5 text-[#111111]" />
+                    </div>
+                    <div>
+                      <h2 className="text-base font-bold uppercase tracking-wider text-[#111111]">
+                        6. CASH ON DELIVERY
+                      </h2>
+                      <p className="text-xs text-[#6B6B6B]">
+                        Turn Cash on Delivery on or off for all customers at checkout
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-5">
+                  <div className="flex items-center justify-between gap-4 p-4 bg-[#F7F7F5] border border-[#E5E5E2]">
+                    <div className="space-y-1">
+                      <p className="text-sm font-semibold text-[#111111]">
+                        Cash on Delivery is {codOn ? "ON" : "OFF"}
+                      </p>
+                      <p className="text-xs text-[#6B6B6B]">
+                        {codOn
+                          ? "Customers can choose to pay cash when the order arrives."
+                          : "The COD option is removed from checkout. Customers can only pay with UPI, and COD orders are rejected."}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={codOn}
+                      aria-label="Enable Cash on Delivery"
+                      onClick={() => setSettings({ ...settings, cod_enabled: codOn ? "false" : "true" })}
+                      className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
+                        codOn ? "bg-[#16A34A]" : "bg-[#D4D4D0]"
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                          codOn ? "translate-x-6" : "translate-x-1"
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  <div className="flex justify-end pt-3">
+                    <button
+                      onClick={() =>
+                        handleSaveSection("Cash on Delivery", ["cod_enabled"], { cod_enabled: codOn ? "true" : "false" })
+                      }
+                      disabled={savingSection === "Cash on Delivery"}
+                      className="px-5 py-2.5 bg-[#111111] text-white font-semibold uppercase tracking-wider hover:bg-black disabled:opacity-50 flex items-center"
+                    >
+                      {savingSection === "Cash on Delivery" ? (
+                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                      ) : (
+                        <Save className="w-4 h-4 mr-2" />
+                      )}
+                      <span>SAVE COD SETTING</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       )}
     </div>

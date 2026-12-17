@@ -22,7 +22,7 @@ interface FooterProps {
 
 export function Footer({ showValueStrip = true }: FooterProps = {}) {
   const { categories, loading: loadingCategories } = useStoreCategories();
-  const { supportPhone, supportEmail, supportHours, storeLocation, deliveryCoverage } = useSettings();
+  const { supportPhone, supportEmail, supportHours, storeLocation, deliveryCoverage, codEnabled } = useSettings();
 
   return (
     <footer className="relative bg-[#060708] border-t border-white/[0.08] text-white overflow-hidden">
@@ -256,7 +256,7 @@ export function Footer({ showValueStrip = true }: FooterProps = {}) {
             <span className="px-2.5 py-1 bg-[#121318] border border-white/10 rounded-md">UPI</span>
             <span className="px-2.5 py-1 bg-[#121318] border border-white/10 rounded-md">Cards</span>
             <span className="px-2.5 py-1 bg-[#121318] border border-white/10 rounded-md">Razorpay</span>
-            <span className="px-2.5 py-1 bg-[#121318] border border-white/10 rounded-md">COD</span>
+            {codEnabled && <span className="px-2.5 py-1 bg-[#121318] border border-white/10 rounded-md">COD</span>}
           </div>
         </div>
       </div>

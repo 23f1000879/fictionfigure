@@ -3,6 +3,15 @@ import jwt from "jsonwebtoken";
 import { normalizeIndianPhone } from "../utils/phone.js";
 import { prisma } from "../db.js";
 import { getStoreSettingsHelper } from "./settings.js";
+
+/** COD is on unless the admin has explicitly saved cod_enabled = "false". Read fresh from the DB (no cache). */
+export function codEnabledFromSettings(settingsMap: Record<string, string | undefined>): boolean {
+  return String(settingsMap.cod_enabled ?? "true").trim().toLowerCase() !== "false";
+}
+export async function isCodEnabled(): Promise<boolean> {
+  const { settingsMap } = await getStoreSettingsHelper();
+  return codEnabledFromSettings(settingsMap);
+}
 import bcrypt from "bcryptjs";
 import { verifyMsg91AccessToken, phoneBindingOk } from "../utils/msg91.js";
 import { MIN_PASSWORD_LENGTH, hasUsablePassword, allowAttempt, clientIp, TOO_MANY_ATTEMPTS, phoneAccountState } from "../utils/security.js";
@@ -718,6 +727,12 @@ router.post("/submit-upi-payment", async (req, res) => {
 // 5. Submit Cash on Delivery (COD) Order
 router.post("/submit-cod", async (req, res) => {
   try {
+    // 0. Admin can switch Cash on Delivery off (Settings → Payments). Enforced here, not just
+    //    hidden in the UI, so a COD order can't be placed by calling this endpoint directly.
+    if (!(await isCodEnabled())) {
+      return res.status(403).json({ error: "Cash on Delivery is currently unavailable. Please pay with UPI." });
+    }
+
     const { cartItems, couponCode, shippingAddress } = req.body;
     const authHeader = req.headers.authorization;
 

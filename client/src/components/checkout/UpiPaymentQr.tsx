@@ -6,6 +6,7 @@ import { Loader2, ShieldCheck, AlertCircle } from "lucide-react";
 import { UpiAppButtons } from "@/components/checkout/UpiAppButtons";
 import { API_BASE } from "@/lib/api";
 import { formatPrice } from "@/lib/utils";
+import { useSettings } from "@/context/SettingsContext";
 
 interface UpiPaymentQrProps {
   /** Merchant VPA from store settings (admin controlled). Never a placeholder. */
@@ -37,6 +38,7 @@ export function buildUpiUri({ upiId, payeeName, amount }: { upiId: string; payee
  * PENDING until the team verifies the payment.
  */
 export function UpiPaymentQr({ upiId, payeeName, cartItems, couponCode, displayedTotal }: UpiPaymentQrProps) {
+  const { codEnabled } = useSettings();
   const [amount, setAmount] = useState<number | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -98,7 +100,7 @@ export function UpiPaymentQr({ upiId, payeeName, cartItems, couponCode, displaye
     return (
       <div className="p-4 rounded-[10px] bg-rose-500/10 border border-rose-500/30 text-rose-200 text-[13px] flex items-start gap-2 text-left">
         <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-        <span>UPI payments are not available right now. Please choose Cash on Delivery or contact support.</span>
+        <span>UPI payments are not available right now. Please {codEnabled ? "choose Cash on Delivery or " : ""}contact support.</span>
       </div>
     );
   }

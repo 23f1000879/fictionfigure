@@ -89,6 +89,9 @@ export function CheckoutClient() {
     storeName: "FictionFigure",
     loaded: false,
   });
+  // Cash on Delivery is offered only when the admin has it switched on. Hidden until settings
+  // load so the option never flashes in and out; the server rejects COD orders when it is off.
+  const [codEnabled, setCodEnabled] = useState(false);
 
 
   // 1. Fetch Store Settings for UPI QR on Mount
@@ -102,9 +105,17 @@ export function CheckoutClient() {
           storeName: data.storeName || data.settings?.store_name || "FictionFigure",
           loaded: true,
         });
+        setCodEnabled(String(data.settings?.cod_enabled ?? "true").trim().toLowerCase() !== "false");
       })
       .catch(() => setUpiSettings((prev) => ({ ...prev, loaded: true })));
   }, []);
+
+  // COD switched off (or not yet confirmed) → never leave it selected.
+  useEffect(() => {
+    if (!codEnabled && formData.paymentMethod === "COD") {
+      setFormData((prev) => ({ ...prev, paymentMethod: "UPI" }));
+    }
+  }, [codEnabled, formData.paymentMethod]);
 
   // 2. Restore an existing signed-in session (profile + saved addresses) on mount
   useEffect(() => {
@@ -992,7 +1003,8 @@ export function CheckoutClient() {
                       </div>
                     </label>
 
-                    {/* COD Option */}
+                    {/* COD Option (only when enabled by the admin) */}
+                    {codEnabled && (
                     <label
                       onClick={() => setFormData((prev) => ({ ...prev, paymentMethod: "COD" }))}
                       className={`flex items-start space-x-3 p-4 rounded-[10px] border cursor-pointer transition-all duration-200 ${
@@ -1007,6 +1019,7 @@ export function CheckoutClient() {
                         </span>
                       </div>
                     </label>
+                    )}
                   </div>
 
                   {/* UPI Sub-Section: amount-specific QR generated from the server-calculated total */}

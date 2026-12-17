@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, Pause, Play, Truck, CreditCard, LockKeyhole } from "lucide-react";
 import { AmbientImage, useImageAspect } from "@/components/ui/Artwork";
 import type { CampaignSlide } from "@/lib/heroSlides";
+import { useSettings } from "@/context/SettingsContext";
 
 export type CarouselSlide = CampaignSlide;
 interface HeroCarouselProps {
@@ -23,6 +24,7 @@ function CampaignAction({ href, children, primary, preview }: { href: string; ch
 }
 
 export function HeroCarousel({ slides, secondaryLabel, secondaryUrl, intervalMs = 6500, preview = false }: HeroCarouselProps) {
+  const { codEnabled } = useSettings();
   const campaigns = useMemo(() => slides.filter(slide => slide.enabled !== false).slice().sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)), [slides]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [paused, setPaused] = useState(false);
@@ -157,7 +159,7 @@ export function HeroCarousel({ slides, secondaryLabel, secondaryUrl, intervalMs 
           <button type="button" className="sakuga-round" onClick={() => goTo(index + 1)} aria-label="Next campaign" aria-controls={stageId}><ChevronRight size={20} /></button>
         </div>
       </div>}
-      {!preview && <ul className="concept-reassurance campaign-reassurance" aria-label="Shopping with us"><li><Truck aria-hidden />Ships across India</li><li><CreditCard aria-hidden />UPI &amp; COD</li><li><LockKeyhole aria-hidden />Secure checkout</li></ul>}
+      {!preview && <ul className="concept-reassurance campaign-reassurance" aria-label="Shopping with us"><li><Truck aria-hidden />Ships across India</li><li><CreditCard aria-hidden />{codEnabled ? "UPI & COD" : "UPI payments"}</li><li><LockKeyhole aria-hidden />Secure checkout</li></ul>}
     </div>
   </section>;
 }
