@@ -18,6 +18,10 @@ import reviewsRouter from "./routes/reviews.js";
 import ordersRouter from "./routes/orders.js";
 import { stripInternalFields } from "./middleware/stripInternalFields";
 import restockRequestsRouter from "./routes/restockRequests.js";
+import { getJwtSecret } from "./config/jwtSecret.js";
+
+// Fail fast: in production the server will not start without a strong JWT_SECRET.
+getJwtSecret();
 
 const app = express();
 app.set("trust proxy", true);

@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { getJwtSecret } from "../config/jwtSecret.js";
 import jwt from "jsonwebtoken";
 import { normalizeIndianPhone } from "../utils/phone.js";
 import { prisma } from "../db.js";
@@ -18,7 +19,6 @@ import { MIN_PASSWORD_LENGTH, hasUsablePassword, allowAttempt, clientIp, TOO_MAN
 
 const router = Router();
 
-const JWT_SECRET = process.env.JWT_SECRET || "fictionfigure_jwt_secret_key_2026";
 
 // Authoritative Server-Side Total Calculation
 export async function calculateAuthoritativeTotals(
@@ -165,7 +165,7 @@ const SETUP_TOKEN_TTL = "15m";
 
 /** Single-purpose token proving OTP ownership of a number; carries no userId, so it is never a session. */
 function signPasswordSetupToken(phone: string) {
-  return jwt.sign({ purpose: "password_setup", phone }, JWT_SECRET, { expiresIn: SETUP_TOKEN_TTL });
+  return jwt.sign({ purpose: "password_setup", phone }, getJwtSecret(), { expiresIn: SETUP_TOKEN_TTL });
 }
 
 // 2. Verify MSG91 Widget Access Token Endpoint
@@ -238,7 +238,7 @@ router.post("/auth/complete-account", async (req, res) => {
 
     let claims: any;
     try {
-      claims = jwt.verify(String(setupToken || ""), JWT_SECRET);
+      claims = jwt.verify(String(setupToken || ""), getJwtSecret());
     } catch {
       return res.status(401).json({ error: "Verification expired. Please verify your number again." });
     }
@@ -284,7 +284,7 @@ router.post("/auth/complete-account", async (req, res) => {
       }
     }
 
-    const token = jwt.sign({ userId: user.id, phone: user.phone, role: "CUSTOMER" }, JWT_SECRET, { expiresIn: "7d" });
+    const token = jwt.sign({ userId: user.id, phone: user.phone, role: "CUSTOMER" }, getJwtSecret(), { expiresIn: "7d" });
 
     res.json({
       success: true,
@@ -311,7 +311,7 @@ router.get("/addresses", async (req, res) => {
       return res.status(401).json({ error: "Authentication required" });
     }
     const token = authHeader.split(" ")[1];
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    const decoded = jwt.verify(token, getJwtSecret()) as any;
 
     const addresses = await prisma.address.findMany({
       where: { userId: decoded.userId },
@@ -332,7 +332,7 @@ router.post("/addresses", async (req, res) => {
       return res.status(401).json({ error: "Authentication required" });
     }
     const token = authHeader.split(" ")[1];
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    const decoded = jwt.verify(token, getJwtSecret()) as any;
 
     const { fullName, streetAddress, apartment, city, state, postalCode, country, phone, isDefault } = req.body || {};
 
@@ -384,7 +384,7 @@ router.put("/addresses/:id", async (req, res) => {
       return res.status(401).json({ error: "Authentication required" });
     }
     const token = authHeader.split(" ")[1];
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    const decoded = jwt.verify(token, getJwtSecret()) as any;
     const addressId = req.params.id;
 
     const existing = await prisma.address.findFirst({
@@ -442,7 +442,7 @@ router.delete("/addresses/:id", async (req, res) => {
       return res.status(401).json({ error: "Authentication required" });
     }
     const token = authHeader.split(" ")[1];
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    const decoded = jwt.verify(token, getJwtSecret()) as any;
     const addressId = req.params.id;
 
     const existing = await prisma.address.findFirst({
@@ -482,7 +482,7 @@ router.post(["/addresses/:id/default", "/addresses/:id/set-default"], async (req
       return res.status(401).json({ error: "Authentication required" });
     }
     const token = authHeader.split(" ")[1];
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    const decoded = jwt.verify(token, getJwtSecret()) as any;
     const addressId = req.params.id;
 
     const existing = await prisma.address.findFirst({
@@ -535,7 +535,7 @@ router.post("/submit-upi-payment", async (req, res) => {
     let userId: string | null = null;
     let verifiedUser = null;
     try {
-      const decoded = jwt.verify(authHeader.split(" ")[1], JWT_SECRET) as any;
+      const decoded = jwt.verify(authHeader.split(" ")[1], getJwtSecret()) as any;
       if (decoded.userId) {
         userId = decoded.userId;
         verifiedUser = await prisma.user.findUnique({ where: { id: decoded.userId } });
@@ -744,7 +744,7 @@ router.post("/submit-cod", async (req, res) => {
     let userId: string | null = null;
     let verifiedUser = null;
     try {
-      const decoded = jwt.verify(authHeader.split(" ")[1], JWT_SECRET) as any;
+      const decoded = jwt.verify(authHeader.split(" ")[1], getJwtSecret()) as any;
       if (decoded.userId) {
         userId = decoded.userId;
         verifiedUser = await prisma.user.findUnique({ where: { id: decoded.userId } });

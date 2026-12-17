@@ -11,3 +11,7 @@ node_modules/
 *.db
 *.db-journal
 prisma/*.db
+
+# Database dumps must never be committed (they contain users and password hashes)
+backups/
+*.backup.json

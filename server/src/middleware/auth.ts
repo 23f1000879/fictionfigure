@@ -1,8 +1,8 @@
 import { Request, Response, NextFunction } from "express";
+import { getJwtSecret } from "../config/jwtSecret.js";
 import jwt from "jsonwebtoken";
 import { prisma } from "../db.js";
 
-const JWT_SECRET = process.env.JWT_SECRET || "fictionfigure_jwt_secret_key_2026";
 
 export interface AuthenticatedRequest extends Request {
   user?: any;
@@ -22,7 +22,7 @@ export const requireAuth = async (req: AuthenticatedRequest, res: Response, next
     const token = authHeader.substring(7);
     let decoded: any;
     try {
-      decoded = jwt.verify(token, JWT_SECRET);
+      decoded = jwt.verify(token, getJwtSecret());
     } catch (e) {
       return res.status(401).json({ success: false, error: "Invalid or expired session token." });
     }
@@ -69,7 +69,7 @@ export const requireAdmin = async (req: AuthenticatedRequest, res: Response, nex
     const token = authHeader.substring(7);
     let decoded: any;
     try {
-      decoded = jwt.verify(token, JWT_SECRET);
+      decoded = jwt.verify(token, getJwtSecret());
     } catch (e) {
       return res.status(401).json({ success: false, error: "Invalid or expired admin session token." });
     }

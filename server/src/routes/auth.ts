@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { getJwtSecret } from "../config/jwtSecret.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { normalizeIndianPhone } from "../utils/phone.js";
@@ -59,7 +60,6 @@ const handleRegisterCustomer = async (req: any, res: any) => {
     const { firstName, lastName, phone, password, accessToken, widgetToken, reqId } = req.body;
 
     const msg91Token = accessToken || widgetToken;
-    const JWT_SECRET = process.env.JWT_SECRET || "fictionfigure_jwt_secret_key_2026";
 
     if (!allowAttempt(`register:${clientIp(req)}`, 10, WINDOW_15_MIN)) {
       return res.status(429).json({ error: TOO_MANY_ATTEMPTS });
@@ -128,7 +128,7 @@ const handleRegisterCustomer = async (req: any, res: any) => {
 
     const token = jwt.sign(
       { userId: user.id, phone: user.phone, role: "CUSTOMER" },
-      JWT_SECRET,
+      getJwtSecret(),
       { expiresIn: "7d" }
     );
 
@@ -159,7 +159,6 @@ router.post("/login", async (req, res) => {
   try {
     const { identifier, phone, email, password } = req.body;
     const rawTarget = (identifier || phone || email || "").trim();
-    const JWT_SECRET = process.env.JWT_SECRET || "fictionfigure_jwt_secret_key_2026";
 
     if (!rawTarget || !password) {
       return res.status(400).json({ error: "Mobile number (or email) and password are required" });
@@ -202,7 +201,7 @@ router.post("/login", async (req, res) => {
 
     const token = jwt.sign(
       { userId: user.id, email: user.email, phone: user.phone, role: user.role },
-      JWT_SECRET,
+      getJwtSecret(),
       { expiresIn: "7d" }
     );
 
@@ -279,14 +278,13 @@ router.post("/reset-password", async (req, res) => {
 router.get("/me", async (req, res) => {
   try {
     const authHeader = req.headers.authorization;
-    const JWT_SECRET = process.env.JWT_SECRET || "fictionfigure_jwt_secret_key_2026";
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return res.status(401).json({ authenticated: false });
     }
 
     const token = authHeader.split(" ")[1];
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    const decoded = jwt.verify(token, getJwtSecret()) as any;
 
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
@@ -340,14 +338,13 @@ router.get("/me", async (req, res) => {
 router.put("/me", async (req, res) => {
   try {
     const authHeader = req.headers.authorization;
-    const JWT_SECRET = process.env.JWT_SECRET || "fictionfigure_jwt_secret_key_2026";
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return res.status(401).json({ error: "Authentication required" });
     }
 
     const token = authHeader.split(" ")[1];
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    const decoded = jwt.verify(token, getJwtSecret()) as any;
 
     const { firstName, lastName, email } = req.body || {};
 
@@ -401,7 +398,6 @@ router.put("/me", async (req, res) => {
 
 router.patch("/me", async (req, res) => {
   const authHeader = req.headers.authorization;
-  const JWT_SECRET = process.env.JWT_SECRET || "fictionfigure_jwt_secret_key_2026";
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return res.status(401).json({ error: "Authentication required" });
@@ -409,7 +405,7 @@ router.patch("/me", async (req, res) => {
 
   try {
     const token = authHeader.split(" ")[1];
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    const decoded = jwt.verify(token, getJwtSecret()) as any;
 
     const { firstName, lastName, email } = req.body || {};
 

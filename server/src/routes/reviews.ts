@@ -1,10 +1,10 @@
 import { Router } from "express";
+import { getJwtSecret } from "../config/jwtSecret.js";
 import jwt from "jsonwebtoken";
 import { prisma } from "../db.js";
 import { requireAuth, requireAdmin } from "../middleware/auth.js";
 
 const router = Router();
-const JWT_SECRET = process.env.JWT_SECRET || "fictionfigure_jwt_secret_key_2026";
 
 /**
  * Helper function to recalculate product rating average and count
@@ -132,7 +132,7 @@ router.get("/product/:productId", async (req, res) => {
     if (authHeader && authHeader.startsWith("Bearer ")) {
       try {
         const token = authHeader.substring(7);
-        const decoded: any = jwt.verify(token, JWT_SECRET);
+        const decoded: any = jwt.verify(token, getJwtSecret());
         if (decoded?.userId) {
           const userId = decoded.userId;
           const user = await prisma.user.findUnique({ where: { id: userId } });

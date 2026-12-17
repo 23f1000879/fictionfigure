@@ -1,9 +1,9 @@
 import { Router } from "express";
+import { getJwtSecret } from "../config/jwtSecret.js";
 import jwt from "jsonwebtoken";
 import { prisma } from "../db.js";
 
 const router = Router();
-const JWT_SECRET = process.env.JWT_SECRET || "fictionfigure_jwt_secret_key_2026";
 
 /**
  * Shared Helper to resolve customer ownership and format order receipt
@@ -23,7 +23,7 @@ export async function handleGetOrderDetails(req: any, res: any) {
     const token = authHeader.split(" ")[1];
     let decoded: any = null;
     try {
-      decoded = jwt.verify(token, JWT_SECRET);
+      decoded = jwt.verify(token, getJwtSecret());
     } catch (err) {
       return res.status(401).json({
         error: "Authentication required. Please sign in to view this order receipt.",
@@ -152,7 +152,7 @@ export async function handleGetMyOrders(req: any, res: any) {
     const token = authHeader.split(" ")[1];
     let decoded: any = null;
     try {
-      decoded = jwt.verify(token, JWT_SECRET);
+      decoded = jwt.verify(token, getJwtSecret());
     } catch (err) {
       return res.status(401).json({ error: "Invalid or expired session token." });
     }
