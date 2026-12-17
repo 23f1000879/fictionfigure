@@ -115,8 +115,10 @@ router.get("/", async (req, res) => {
     }
 
     // Pagination Parameters
-    const takeNum = Number(limit) || 12;
-    const pageNum = Number(page) || 1;
+    // Clamp to sane whole numbers: the storefront never asks for more than 100 per page (it pages
+    // through the rest), and negative/huge values made the API return the whole catalogue at once.
+    const takeNum = Math.min(100, Math.max(1, Math.floor(Number(limit)) || 12));
+    const pageNum = Math.max(1, Math.floor(Number(page)) || 1);
     const skipNum = (pageNum - 1) * takeNum;
 
     // Execute paginated products + totalCount queries

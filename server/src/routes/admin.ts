@@ -49,7 +49,8 @@ const makeUpload = (maxMb: number) => multer({
   fileFilter: (_req, file, cb) => {
     const validMimeTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
     const ext = path.extname(file.originalname).toLowerCase();
-    if (validMimeTypes.includes(file.mimetype) || [".jpg", ".jpeg", ".png", ".webp"].includes(ext)) {
+    // Both must look like an image: either one alone is caller-controlled (e.g. "page.html" sent as image/png).
+    if (validMimeTypes.includes(file.mimetype) && [".jpg", ".jpeg", ".png", ".webp"].includes(ext)) {
       cb(null, true);
     } else {
       cb(new Error(`Unsupported file type. Only JPG, PNG, and WEBP images up to ${maxMb} MB are allowed.`));

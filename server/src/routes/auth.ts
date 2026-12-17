@@ -165,7 +165,15 @@ router.post("/login", async (req, res) => {
     }
 
     const ip = clientIp(req);
-    if (!allowAttempt(`login:${ip}:${rawTarget.toLowerCase()}`, 8, WINDOW_15_MIN) || !allowAttempt(`login-ip:${ip}`, 40, WINDOW_15_MIN)) {
+    // Per-account cap that does not depend on the client IP: the IP comes from X-Forwarded-For,
+    // which a caller can fake, so IP-only limits could be dodged to guess a password (e.g. admin's).
+    // Phone formats (+91 / 91 / 10-digit) collapse to one key so they can't be used to reset it.
+    const accountKey = rawTarget.includes("@") ? rawTarget.toLowerCase() : rawTarget.replace(/\D/g, "").slice(-10);
+    if (
+      !allowAttempt(`login:${ip}:${rawTarget.toLowerCase()}`, 8, WINDOW_15_MIN) ||
+      !allowAttempt(`login-ip:${ip}`, 40, WINDOW_15_MIN) ||
+      !allowAttempt(`login-account:${accountKey}`, 20, WINDOW_15_MIN)
+    ) {
       return res.status(429).json({ error: TOO_MANY_ATTEMPTS });
     }
 

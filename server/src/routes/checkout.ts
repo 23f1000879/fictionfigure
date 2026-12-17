@@ -21,15 +21,38 @@ const router = Router();
 
 
 // Authoritative Server-Side Total Calculation
+export const MAX_QUANTITY_PER_ITEM = 99;
+
+/**
+ * Validates client-sent cart lines before any price maths. Without this a crafted request could
+ * send fractional (0.01) or negative quantities to shrink the total, or repeat a variant to get
+ * round the stock check. Each line must be a distinct variant with a whole quantity 1..99.
+ */
+export function validateCartItems(cartItems: unknown): { variantId: string; quantity: number }[] {
+  if (!Array.isArray(cartItems) || cartItems.length === 0) {
+    throw new Error("Your cart is empty.");
+  }
+  const seen = new Set<string>();
+  return cartItems.map((raw: any) => {
+    const variantId = typeof raw?.variantId === "string" ? raw.variantId.trim() : "";
+    const quantity = Number(raw?.quantity);
+    if (!variantId) throw new Error("Invalid cart item.");
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY_PER_ITEM) {
+      throw new Error(`Invalid quantity. Each item must be a whole number from 1 to ${MAX_QUANTITY_PER_ITEM}.`);
+    }
+    if (seen.has(variantId)) throw new Error("Invalid cart: the same item appears more than once.");
+    seen.add(variantId);
+    return { variantId, quantity };
+  });
+}
+
 export async function calculateAuthoritativeTotals(
-  cartItems: { variantId: string; quantity: number }[],
+  rawCartItems: { variantId: string; quantity: number }[],
   couponCode?: string,
   userId?: string,
   isCOD: boolean = false
 ) {
-  if (!Array.isArray(cartItems) || cartItems.length === 0) {
-    throw new Error("Your cart is empty.");
-  }
+  const cartItems = validateCartItems(rawCartItems);
 
   const variantIds = cartItems.map((item) => item.variantId);
   const dbVariants = await prisma.productVariant.findMany({

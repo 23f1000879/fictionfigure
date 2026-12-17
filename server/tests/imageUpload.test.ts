@@ -61,6 +61,20 @@ test("homepage route still rejects unsupported formats", async () => {
   assert.match(r.body.error, /Unsupported file type/);
 });
 
+test("an image type alone is not enough: non-image extensions are rejected", async () => {
+  const html = await upload("/t/site", 1000, "page.html", "image/png");
+  assert.equal(html.status, 400);
+  assert.match(html.body.error, /Unsupported file type/);
+  const svg = await upload("/t/product", 1000, "x.svg", "image/svg+xml");
+  assert.equal(svg.status, 400);
+});
+
+test("an image extension alone is not enough: non-image types are rejected", async () => {
+  const r = await upload("/t/site", 1000, "x.png", "text/html");
+  assert.equal(r.status, 400);
+  assert.match(r.body.error, /Unsupported file type/);
+});
+
 test("homepage route rejects a request with no image", async () => {
   const r = await upload("/t/site", 1000, "x.png", "image/png", "wrongField");
   assert.equal(r.status, 400);
