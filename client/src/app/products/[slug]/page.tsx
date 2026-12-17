@@ -26,7 +26,12 @@ import {
   titleCase,
 } from "@/lib/seo";
 
-export const revalidate = 0;
+// Same freshness as the product data fetch (60s), but now served from the CDN cache instead of
+// being rebuilt on every visit. Pages for products nobody has opened yet are built on first visit.
+export const revalidate = 60;
+export async function generateStaticParams() {
+  return [];
+}
 
 interface ProductPageProps {
   params: { slug: string } | Promise<{ slug: string }>;
@@ -35,7 +40,7 @@ interface ProductPageProps {
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const resolvedParams = (await params) as { slug: string };
   const slug = resolvedParams?.slug;
-  const data = await getProductBySlug(slug);
+  const data = await getProductBySlug(slug).catch(() => null);
   if (!data || !data.product) {
     return {};
   }

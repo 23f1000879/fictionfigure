@@ -83,20 +83,18 @@ async function fetchProducts(filters: Partial<ProductFilterInput> & { sortBy?: s
   };
 }
 
+/**
+ * Product pages are cached (ISR), so a temporary API failure must not be mistaken for "no such
+ * product": that would cache a 404. Only a real 404 returns product: null; any other failure
+ * throws, and Next.js keeps serving the last good cached page instead.
+ */
 export async function getProductBySlug(slug: string) {
-  try {
-    const res = await fetch(`${API_BASE}/products/${slug}`, { next: { revalidate: 60 } });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch (e) {
-    console.error("getProductBySlug error:", e);
+  const res = await fetch(`${API_BASE}/products/${encodeURIComponent(slug)}`, { next: { revalidate: 60 } });
+  if (res.ok) return await res.json();
+  if (res.status === 404 || res.status === 400) {
+    return { product: null, relatedProducts: [] };
   }
-
-  return {
-    product: null,
-    relatedProducts: [],
-  };
+  throw new Error(`getProductBySlug: API responded ${res.status}`);
 }
 
 export async function getBrandsAndMetadata() {
