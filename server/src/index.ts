@@ -19,6 +19,7 @@ import ordersRouter from "./routes/orders.js";
 import { stripInternalFields } from "./middleware/stripInternalFields";
 import restockRequestsRouter from "./routes/restockRequests.js";
 import { getJwtSecret } from "./config/jwtSecret.js";
+import { clientIp } from "./utils/security.js";
 
 // Fail fast: in production the server will not start without a strong JWT_SECRET.
 getJwtSecret();
@@ -135,7 +136,7 @@ app.use("/api/products", productsRouter);
 
 // Health Check Endpoint
 app.get("/api/health", (req, res) => {
-  res.json({ status: "OK", server: "FictionFigure Express Server", port: PORT });
+  res.json({ status: "OK", server: "FictionFigure Express Server", port: PORT, yourIp: clientIp(req) });
 });
 
 // Production Service & Version Verification Endpoint (Phase 2)

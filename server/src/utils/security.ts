@@ -30,20 +30,17 @@ export function allowAttempt(key: string, max: number, windowMs: number): boolea
 }
 
 /**
- * Client IP for rate limiting. The API sits behind Cloudflare, which sets CF-Connecting-IP to the
- * real visitor IP and overwrites any value the visitor sends, so it can't be faked like the
- * first X-Forwarded-For entry can. Falls back to the previous behaviour when it is absent.
+ * Client IP for rate limiting, taken only from a value the visitor cannot fake.
+ * - Render sits behind Cloudflare, which overwrites CF-Connecting-IP with the real address.
+ * - Elsewhere (Hostinger) that header could be sent by anyone, so it is ignored. The host's own
+ *   proxy adds the real address at the end of X-Forwarded-For; earlier entries can be made up.
  */
-export const clientIp = (req: any): string =>
-  String(
-    req.headers?.["cf-connecting-ip"] ||
-      req.headers?.["x-forwarded-for"] ||
-      req.ip ||
-      req.socket?.remoteAddress ||
-      "unknown"
-  )
-    .split(",")[0]
-    .trim();
+export function clientIp(req: any, env: Record<string, string | undefined> = process.env): string {
+  const behindCloudflare = Boolean(env.RENDER || env.RENDER_SERVICE_ID || env.RENDER_GIT_COMMIT);
+  const cloudflareIp = behindCloudflare && req.headers?.["cf-connecting-ip"];
+  const lastForwarded = String(req.headers?.["x-forwarded-for"] || "").split(",").pop()?.trim();
+  return String(cloudflareIp || lastForwarded || req.socket?.remoteAddress || "unknown").trim();
+}
 
 export const TOO_MANY_ATTEMPTS = "Too many attempts. Please wait a few minutes and try again.";
 
