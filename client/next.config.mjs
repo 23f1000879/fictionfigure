@@ -12,8 +12,12 @@ const nextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   images: {
-    formats: ["image/avif", "image/webp"],
-    minimumCacheTTL: 86400,
+    // Photos are resized by Cloudinary, not Vercel (whose monthly limit broke images with 402s).
+    loader: "custom",
+    loaderFile: "./src/lib/imageLoader.ts",
+    // Few widths on purpose: every photo x width is one Cloudinary transformation.
+    deviceSizes: [640, 828, 1200, 1920],
+    imageSizes: [64, 128, 256, 384],
     remotePatterns: [
       {
         protocol: "https",
