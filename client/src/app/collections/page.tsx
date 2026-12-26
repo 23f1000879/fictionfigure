@@ -7,9 +7,10 @@ import { Header } from "@/components/storefront/Header";
 import { Footer } from "@/components/storefront/Footer";
 import { SearchModal } from "@/components/search/SearchModal";
 import { CartDrawer } from "@/components/cart/CartDrawer";
-import { getCategories } from "@/lib/services/productService";
+import { getCategoriesOrThrow } from "@/lib/services/productService";
 import { CategoryTile } from "@/components/collection/CategoryTile";
 import { API_BASE } from "@/lib/api";
+import { fetchJsonOrThrow } from "@/lib/fetchJson";
 
 export const revalidate = 60;
 
@@ -29,21 +30,15 @@ export const metadata: Metadata = {
  * Nothing is invented: with neither set, the section falls back to a plain dark atmosphere.
  */
 async function getBackdrop(): Promise<string | null> {
-  try {
-    const res = await fetch(`${API_BASE}/settings`, { next: { revalidate: 60 } });
-    if (!res.ok) return null;
-    const data = await res.json();
-    const configured = data?.settings?.collections_hero_image_url;
-    if (typeof configured === "string" && configured.trim()) return configured.trim();
-    const slide = (data?.carouselSlides || []).find((s: any) => s?.backgroundImage);
-    return slide?.backgroundImage || null;
-  } catch {
-    return null;
-  }
+  const data = await fetchJsonOrThrow(`${API_BASE}/settings`, { revalidate: 60 });
+  const configured = data?.settings?.collections_hero_image_url;
+  if (typeof configured === "string" && configured.trim()) return configured.trim();
+  const slide = (data?.carouselSlides || []).find((s: any) => s?.backgroundImage);
+  return slide?.backgroundImage || null;
 }
 
 export default async function CollectionsPage() {
-  const [categories, backdrop] = await Promise.all([getCategories(), getBackdrop()]);
+  const [categories, backdrop] = await Promise.all([getCategoriesOrThrow(), getBackdrop()]);
 
   return (
     <>

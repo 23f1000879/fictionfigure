@@ -1,6 +1,22 @@
 import { ProductFilterInput } from "@/lib/schemas/product";
 import { API_BASE } from "@/lib/api";
+import { fetchJsonOrThrow } from "@/lib/fetchJson";
 import { expandCatalogSearch } from "@/lib/typoSearch";
+
+/** For cached pages: throws when the API is down so an empty page is never saved. */
+export async function getCategoriesOrThrow(): Promise<any[]> {
+  const data = await fetchJsonOrThrow(`${API_BASE}/products/categories`, { revalidate: 60 });
+  return data.categories || [];
+}
+
+/** For cached pages: throws when the API is down so an empty page is never saved. */
+export async function getProductListOrThrow(params: { sortBy?: string; limit: number }): Promise<any[]> {
+  const query = new URLSearchParams();
+  if (params.sortBy) query.set("sortBy", params.sortBy);
+  query.set("limit", String(params.limit));
+  const data = await fetchJsonOrThrow(`${API_BASE}/products?${query.toString()}`, { revalidate: 60 });
+  return data.products || [];
+}
 
 export async function getCategories() {
   try {

@@ -4,8 +4,9 @@ import { Header } from "@/components/storefront/Header";
 import { Footer } from "@/components/storefront/Footer";
 import { SearchModal } from "@/components/search/SearchModal";
 import { CartDrawer } from "@/components/cart/CartDrawer";
-import { getProducts, getCategories } from "@/lib/services/productService";
+import { getProductListOrThrow, getCategoriesOrThrow } from "@/lib/services/productService";
 import { API_BASE } from "@/lib/api";
+import { fetchJsonOrThrow } from "@/lib/fetchJson";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
 import { resolveHeroSlides } from "@/lib/heroSlides";
 import { GiftFinder, CollectorJournal } from "@/components/home/DiscoverySections";
@@ -31,27 +32,17 @@ export const metadata: Metadata = {
   },
 };
 
-async function getHeroSettings() {
-  try {
-    const res = await fetch(`${API_BASE}/settings`, { next: { revalidate: 60 } });
-    if (!res.ok) return { settings: {}, featuredProduct: null };
-    return await res.json();
-  } catch (err) {
-    console.error("Failed to fetch store settings for homepage hero:", err);
-    return { settings: {}, featuredProduct: null };
-  }
-}
-
 
 export default async function HomePage() {
- const [newArrivalsRes, popularRes, categories, heroData] = await Promise.all([
-  getProducts({sortBy:"newest",limit:8}),getProducts({limit:8}),getCategories(),getHeroSettings(),
+ // These throw if the API is down, so the last good homepage stays up instead of an empty one.
+ const [products, popular, categories, heroData] = await Promise.all([
+  getProductListOrThrow({sortBy:"newest",limit:8}),getProductListOrThrow({limit:8}),getCategoriesOrThrow(),
+  fetchJsonOrThrow(`${API_BASE}/settings`,{revalidate:60}),
  ]);
  const settings=heroData?.settings || {};
  const config=heroData?.homepageCmsConfig || DEFAULT_HOMEPAGE_CMS_CONFIG;
- const products=newArrivalsRes?.products || [];
  const seen=new Set(products.map((product:any)=>product.id));
- const more=(popularRes?.products || []).filter((product:any)=>!seen.has(product.id));
+ const more=popular.filter((product:any)=>!seen.has(product.id));
  const selected:string[]=config?.shopByCategory?.selectedCategoryIds || [];
  const overrides:Record<string,string>=config?.shopByCategory?.imageOverrides || {};
  const worlds=(selected.length?selected.map(id=>(categories||[]).find((category:any)=>category.id===id)).filter(Boolean):categories||[]).map((category:any)=>overrides[category.id]?{...category,imageUrl:overrides[category.id]}:category);
