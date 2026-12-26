@@ -1,8 +1,6 @@
-"use client";
-
 import { HeroCarousel } from "@/components/home/HeroCarousel";
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
+import Image from "@/framework/Image";
 import {
   Save,
   Loader2,

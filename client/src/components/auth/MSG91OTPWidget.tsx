@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useEffect, useState, useRef } from "react";
 import { Loader2, ShieldCheck, RefreshCw, ArrowRight, AlertCircle } from "lucide-react";
 import { normalizeMsg91WidgetIdentifier } from "@/lib/phone";

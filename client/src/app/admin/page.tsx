@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useEffect, useState } from "react";
 import { AdminOverview } from "@/components/admin/AdminOverview";
 import { Loader2 } from "lucide-react";

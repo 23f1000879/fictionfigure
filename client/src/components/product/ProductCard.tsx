@@ -1,9 +1,7 @@
-"use client";
-
 import { collectionLabel } from "@/lib/collectionLabel";
 import React, { useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
+import Link from "@/framework/Link";
+import Image from "@/framework/Image";
 import { Heart, ShoppingBag, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";

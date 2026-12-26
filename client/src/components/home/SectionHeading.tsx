@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import Link from "@/framework/Link";
 import { Sparkles } from "lucide-react";
 
 interface SectionHeadingProps {

@@ -1,9 +1,6 @@
 /**
- * Image delivery without Vercel's image optimizer.
- *
- * Vercel's plan allows 5,000 generated variants a month; once that is used up it answers
- * 402 for every new size and photos appear broken. Store photos live on Cloudinary, which
- * resizes them itself, so they are requested from there directly.
+ * Image delivery: store photos live on Cloudinary, which resizes them itself, so each photo
+ * is requested from there at the size it is shown. The web server never processes images.
  */
 
 /** Local photos that have pre-made smaller copies next to them (name-<width>.webp). */
@@ -13,12 +10,6 @@ const LOCAL_RENDITIONS: Record<string, number[]> = {
 
 function resizedUrl(src: string, width: number, quality: string): string {
   if (!src || /^(data:|blob:)/i.test(src) || /\.svg(?:[?#]|$)/i.test(src)) return src;
-
-  // Unwrap URLs already pointing at the Next optimizer.
-  if (src.startsWith("/_next/image?")) {
-    const original = new URLSearchParams(src.slice(src.indexOf("?") + 1)).get("url");
-    return original ? resizedUrl(original, width, quality) : src;
-  }
 
   const renditions = LOCAL_RENDITIONS[src];
   if (renditions) {
@@ -51,7 +42,7 @@ export function tinyImageUrl(src: string, width: 32 | 64, quality = 25): string 
   return resizedUrl(src, width, String(quality));
 }
 
-/** next/image loader (see images.loaderFile in next.config.mjs). */
+/** Store photo at a given width (used by framework/Image). */
 export function optimizedImageUrl({ src, width }: { src: string; width: number; quality?: number }): string {
   return resizedUrl(src, width, "auto");
 }

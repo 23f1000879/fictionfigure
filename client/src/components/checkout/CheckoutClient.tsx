@@ -1,9 +1,7 @@
-"use client";
-
 import React, { useState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import Image from "next/image";
-import Link from "next/link";
+import { useRouter, useSearchParams } from "@/framework/router";
+import Image from "@/framework/Image";
+import Link from "@/framework/Link";
 import { useCart } from "@/context/CartContext";
 import { useSettings } from "@/context/SettingsContext";
 import { OrderTotals } from "@/components/checkout/OrderTotals";
@@ -124,7 +122,6 @@ export function CheckoutClient() {
       setSessionToken(token);
       loadCustomerSession(token);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // 3. Handle Coupon Validation

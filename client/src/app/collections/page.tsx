@@ -1,45 +1,14 @@
 import React from "react";
-import type { Metadata } from "next";
-import Link from "next/link";
-import Image from "next/image";
+import Link from "@/framework/Link";
+import Image from "@/framework/Image";
 import { ArrowRight } from "lucide-react";
 import { Header } from "@/components/storefront/Header";
 import { Footer } from "@/components/storefront/Footer";
 import { SearchModal } from "@/components/search/SearchModal";
 import { CartDrawer } from "@/components/cart/CartDrawer";
-import { getCategoriesOrThrow } from "@/lib/services/productService";
 import { CategoryTile } from "@/components/collection/CategoryTile";
-import { API_BASE } from "@/lib/api";
-import { fetchJsonOrThrow } from "@/lib/fetchJson";
 
-export const revalidate = 60;
-
-export const metadata: Metadata = {
-  title: "Anime Collections & Universes",
-  description:
-    "Explore all authentic anime figure collections, scale statues, keychains, and exclusive merchandise at Fiction Figures.",
-  alternates: {
-    canonical: "/collections",
-  },
-};
-
-/**
- * Cinematic backdrop for the universe browser, in priority order:
- * 1. `collections_hero_image_url` store setting (Admin → Settings → Universes page background)
- * 2. the first homepage hero slide's cinematic background (existing campaign art)
- * Nothing is invented: with neither set, the section falls back to a plain dark atmosphere.
- */
-async function getBackdrop(): Promise<string | null> {
-  const data = await fetchJsonOrThrow(`${API_BASE}/settings`, { revalidate: 60 });
-  const configured = data?.settings?.collections_hero_image_url;
-  if (typeof configured === "string" && configured.trim()) return configured.trim();
-  const slide = (data?.carouselSlides || []).find((s: any) => s?.backgroundImage);
-  return slide?.backgroundImage || null;
-}
-
-export default async function CollectionsPage() {
-  const [categories, backdrop] = await Promise.all([getCategoriesOrThrow(), getBackdrop()]);
-
+export default function CollectionsPage({ categories, backdrop }: { categories: any[]; backdrop: string | null }) {
   return (
     <>
       <Header />

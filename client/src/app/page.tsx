@@ -1,63 +1,24 @@
 import React from "react";
-import type { Metadata } from "next";
 import { Header } from "@/components/storefront/Header";
 import { Footer } from "@/components/storefront/Footer";
 import { SearchModal } from "@/components/search/SearchModal";
 import { CartDrawer } from "@/components/cart/CartDrawer";
-import { getProductListOrThrow, getCategoriesOrThrow } from "@/lib/services/productService";
-import { API_BASE } from "@/lib/api";
-import { fetchJsonOrThrow } from "@/lib/fetchJson";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
-import { resolveHeroSlides } from "@/lib/heroSlides";
 import { GiftFinder, CollectorJournal } from "@/components/home/DiscoverySections";
 import { CategoryShowcase } from "@/components/home/CategoryShowcase";
 import { ProductSection } from "@/components/home/ProductSection";
 import { BrandFaq } from "@/components/home/BrandFaq";
-import { OG_IMAGE, OPEN_GRAPH_DEFAULTS, faqPageSchema, jsonLd, organizationSchema, storeFactsFromSettings, storeFaqs, websiteSchema } from "@/lib/seo";
-import { DEFAULT_HOMEPAGE_CMS_CONFIG } from "@/types/cms";
+import type { HomeProps } from "./page.server";
 
-export const revalidate = 60; // 60s Vercel Edge ISR Cache
-
-export const metadata: Metadata = {
-  title: { absolute: "Fiction Figures | Anime Figures & Collectibles Store in India" },
-  description:
-    "Shop anime figures, action figures, collectible statues, keychains and mystery boxes at Fiction Figures (fictionfigures.in). Pan-India delivery, Cash on Delivery and UPI.",
-  alternates: { canonical: "/" },
-  openGraph: {
-    ...OPEN_GRAPH_DEFAULTS,
-    url: "/",
-    title: "Fiction Figures | Anime Figures & Collectibles Store in India",
-    description: "Shop anime figures, action figures, collectible statues, keychains and mystery boxes at Fiction Figures. Pan-India delivery, Cash on Delivery and UPI.",
-    images: [OG_IMAGE],
-  },
-};
-
-
-export default async function HomePage() {
- // These throw if the API is down, so the last good homepage stays up instead of an empty one.
- const [products, popular, categories, heroData] = await Promise.all([
-  getProductListOrThrow({sortBy:"newest",limit:8}),getProductListOrThrow({limit:8}),getCategoriesOrThrow(),
-  fetchJsonOrThrow(`${API_BASE}/settings`,{revalidate:60}),
- ]);
- const settings=heroData?.settings || {};
- const config=heroData?.homepageCmsConfig || DEFAULT_HOMEPAGE_CMS_CONFIG;
- const seen=new Set(products.map((product:any)=>product.id));
- const more=popular.filter((product:any)=>!seen.has(product.id));
- const selected:string[]=config?.shopByCategory?.selectedCategoryIds || [];
- const overrides:Record<string,string>=config?.shopByCategory?.imageOverrides || {};
- const worlds=(selected.length?selected.map(id=>(categories||[]).find((category:any)=>category.id===id)).filter(Boolean):categories||[]).map((category:any)=>overrides[category.id]?{...category,imageUrl:overrides[category.id]}:category);
- const facts=storeFactsFromSettings(settings);const faqs=storeFaqs(facts);
- const campaignSlides=resolveHeroSlides(heroData || {});
- const heroSection=config.sectionsOrder?.find((section:any)=>section.id==="hero");
+export default function HomePage({ hero, worlds, products, more, faqs }: HomeProps) {
  return <><Header/><SearchModal/><CartDrawer/>
-  <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(organizationSchema(facts))}/><script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(websiteSchema())}/><script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqPageSchema(faqs))}/>
   <main className="concept-home flex-1 bg-background text-foreground"><h1 className="sr-only">Fiction Figures — Anime Figures, Manga &amp; Collectibles in India</h1>
-   {settings.homepage_hero_enabled!=="false" && heroSection?.enabled!==false && <HeroCarousel slides={campaignSlides} secondaryLabel={settings.homepage_hero_secondary_label} secondaryUrl={settings.homepage_hero_secondary_url}/>}
+   {hero && <HeroCarousel {...hero}/>}
    <div className="ff-container concept-home-body">
-    {config?.shopByCategory?.enabled!==false && <CategoryShowcase categories={worlds} title="Find your world"/>}
-    {config?.newArrivals?.enabled!==false && <ProductSection title="Little finds. Big happiness." products={products} viewAllUrl="/shop?sortBy=newest" viewAllText="Explore new arrivals"/>}
+    {worlds && <CategoryShowcase categories={worlds} title="Find your world"/>}
+    {products && <ProductSection title="Little finds. Big happiness." products={products} viewAllUrl="/shop?sortBy=newest" viewAllText="Explore new arrivals"/>}
     <GiftFinder/>
-    {config?.moreToCollect?.enabled!==false && more.length>0 && <ProductSection title="More for your little universe." products={more}/>}
+    {more.length>0 && <ProductSection title="More for your little universe." products={more}/>}
     <CollectorJournal/><BrandFaq faqs={faqs}/>
    </div>
   </main><Footer showValueStrip={false}/></>;

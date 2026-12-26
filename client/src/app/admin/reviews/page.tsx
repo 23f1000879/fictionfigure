@@ -1,9 +1,7 @@
-"use client";
-
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
+import Link from "@/framework/Link";
+import Image from "@/framework/Image";
+import { useRouter } from "@/framework/router";
 import { Star, CheckCircle2, AlertCircle, Loader2, Search, Filter, ShieldCheck, Eye, EyeOff, Trash2, Package } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { API_BASE, adminFetch } from "@/lib/api";

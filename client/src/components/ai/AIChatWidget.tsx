@@ -1,9 +1,7 @@
-"use client";
-
 import React, { useState, useRef, useEffect } from "react";
 import { MessageSquare, X, Send, Bot, User, Sparkles, ArrowRight, Loader2 } from "lucide-react";
-import Link from "next/link";
-import Image from "next/image";
+import Link from "@/framework/Link";
+import Image from "@/framework/Image";
 import { formatPrice } from "@/lib/utils";
 import { API_BASE } from "@/lib/api";
 

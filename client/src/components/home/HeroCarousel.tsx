@@ -1,8 +1,6 @@
-"use client";
-
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/framework/Image";
+import Link from "@/framework/Link";
 import { ChevronLeft, ChevronRight, Pause, Play, Truck, CreditCard, LockKeyhole } from "lucide-react";
 import { AmbientImage, useImageAspect } from "@/components/ui/Artwork";
 import type { CampaignSlide } from "@/lib/heroSlides";

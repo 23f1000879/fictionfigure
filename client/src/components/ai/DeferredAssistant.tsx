@@ -1,6 +1,4 @@
-"use client";
-
-import dynamic from "next/dynamic";
+import { lazyComponent } from "@/framework/lazyComponent";
 import { useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 
@@ -13,7 +11,7 @@ function AssistantLauncher({ loading = false, onClick }: { loading?: boolean; on
   </button>;
 }
 
-const Assistant = dynamic(() => import("./AIChatWidget").then(module => module.AIChatWidget), { ssr: false, loading: () => <AssistantLauncher loading /> });
+const Assistant = lazyComponent(() => import("./AIChatWidget").then(module => module.AIChatWidget), () => <AssistantLauncher loading />);
 
 export function DeferredAssistant() {
   const [opened, setOpened] = useState(false);

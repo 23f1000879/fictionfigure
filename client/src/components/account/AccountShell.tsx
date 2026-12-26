@@ -1,8 +1,6 @@
-"use client";
-
 import React from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import Link from "@/framework/Link";
+import { usePathname, useRouter } from "@/framework/router";
 import { LayoutDashboard, Package, MapPin, Heart, Bell, User, LogOut, ShieldCheck } from "lucide-react";
 
 const NAV = [

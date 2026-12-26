@@ -1,10 +1,8 @@
-"use client";
-
 import React, { useState, useEffect, useRef } from "react";
 import { useCart } from "@/context/CartContext";
 import { Search, X, ArrowRight, Loader2, Sparkles } from "lucide-react";
-import Link from "next/link";
-import Image from "next/image";
+import Link from "@/framework/Link";
+import Image from "@/framework/Image";
 import { formatPrice } from "@/lib/utils";
 import { API_BASE } from "@/lib/api";
 

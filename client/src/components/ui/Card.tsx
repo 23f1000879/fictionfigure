@@ -1,5 +1,3 @@
-"use client";
-
 import React, { forwardRef } from "react";
 
 export type CardVariant = "default" | "elevated" | "glass" | "interactive" | "glow";

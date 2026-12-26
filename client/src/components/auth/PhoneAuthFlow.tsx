@@ -1,7 +1,5 @@
-"use client";
-
 import React, { useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/framework/Link";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, ShieldCheck, Smartphone } from "lucide-react";
 import { normalizeIndianPhone, formatDisplayPhone } from "@/lib/phone";
 import { API_BASE } from "@/lib/api";

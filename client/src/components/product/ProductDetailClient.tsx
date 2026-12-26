@@ -1,9 +1,7 @@
-"use client";
-
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Image from "@/framework/Image";
+import Link from "@/framework/Link";
+import { useRouter } from "@/framework/router";
 import {
   Star,
   Heart,
@@ -167,7 +165,6 @@ export function ProductDetailClient({ product }: ProductDetailProps) {
     } else {
       setVariantOnlyImage(variantImage);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [variantImage]);
 
   const showImage = (idx: number) => {

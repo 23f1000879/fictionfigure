@@ -1,7 +1,7 @@
 import { collectionLabel } from "@/lib/collectionLabel";
 import React from "react";
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/framework/Image";
+import Link from "@/framework/Link";
 import { Sparkles } from "lucide-react";
 import { CategoryTileData } from "@/components/collection/CategoryTile";
 export type CategoryItem = CategoryTileData & { description?: string | null };

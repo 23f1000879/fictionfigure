@@ -1,7 +1,5 @@
-"use client";
-
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
+import Link from "@/framework/Link";
 import { Star, CheckCircle2, AlertCircle, Loader2, MessageSquarePlus, Edit3, X } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { API_BASE } from "@/lib/api";

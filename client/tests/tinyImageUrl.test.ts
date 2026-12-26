@@ -20,12 +20,12 @@ test("versioned Cloudinary originals use the CDN's tiny delivery", () => {
 test("unversioned Cloudinary photos are resized by Cloudinary too", () => {
   assert.equal(tinyImageUrl(`${CDN}folder/photo.jpg`, 32), `${CDN}c_limit,w_32,q_25,f_auto/folder/photo.jpg`);
 });
-test("next/image photos come from Cloudinary at the requested width", () => {
+test("store photos come from Cloudinary at the requested width", () => {
   assert.equal(optimizedImageUrl({ src: `${CDN}v123/a/photo.jpg`, width: 640, quality: 75 }), `${CDN}c_limit,w_640,q_auto,f_auto/v123/a/photo.jpg`);
 });
-test("nothing is ever sent to the Vercel optimizer", () => {
-  const wrapped = `/_next/image?url=${encodeURIComponent(`${CDN}v1/p.jpg`)}&w=1200&q=75`;
-  for (const src of [wrapped, "/x.png", "https://example.com/p.jpg", `${CDN}v1/p.jpg`, "https://images.unsplash.com/photo-1?w=1200"]) {
+test("no photo is resized by the web server", () => {
+  const local = "/campaign/fandom-podium.webp";
+  for (const src of [local, "/x.png", "https://example.com/p.jpg", `${CDN}v1/p.jpg`, "https://images.unsplash.com/photo-1?w=1200"]) {
     assert.ok(!optimizedImageUrl({ src, width: 640 }).includes("/_next/image"), src);
     assert.ok(!tinyImageUrl(src, 32).includes("/_next/image"), src);
   }

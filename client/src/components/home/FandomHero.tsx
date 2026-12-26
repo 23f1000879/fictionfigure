@@ -1,5 +1,5 @@
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/framework/Image";
+import Link from "@/framework/Link";
 import { Truck, CreditCard, LockKeyhole } from "lucide-react";
 
 export function FandomHero() {

@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect } from "react";
 import { Loader2, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";

@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useEffect, useState } from "react";
 import { formatPrice } from "@/lib/utils";
 import { Tag, Plus, Edit2, Trash2, Loader2, AlertCircle, CheckCircle2, Power } from "lucide-react";

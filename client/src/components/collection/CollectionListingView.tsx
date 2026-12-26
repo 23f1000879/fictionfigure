@@ -1,10 +1,8 @@
-"use client";
-
 import { buildListingUrl } from "@/lib/listingNavigation";
 import { collectionLabel } from "@/lib/collectionLabel";
-import React, { useState, useTransition, useEffect, useRef } from "react";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import React, { useState, useEffect, useRef } from "react";
+import Link from "@/framework/Link";
+import { useNavigationPending, useRouter, useSearchParams } from "@/framework/router";
 import {
   SlidersHorizontal,
   X,
@@ -81,7 +79,7 @@ export function CollectionListingView({
 }: CollectionListingViewProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [isPending, startTransition] = useTransition();
+  const isPending = useNavigationPending();
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
 
@@ -118,9 +116,7 @@ export function CollectionListingView({
   // Navigation & Parameter Management Helper.
   // Filter changes reset to page 1; an explicit page change is preserved.
   const applyParams = (updatedParams: Record<string, string | null>) => {
-    startTransition(() => {
-      router.push(buildListingUrl(baseUrl, searchParams.toString(), updatedParams));
-    });
+    router.push(buildListingUrl(baseUrl, searchParams.toString(), updatedParams));
   };
 
   const handlePriceApply = () => {
@@ -134,9 +130,7 @@ export function CollectionListingView({
   const handleResetFilters = () => {
     setMinPriceInput("");
     setMaxPriceInput("");
-    startTransition(() => {
-      router.push(baseUrl.startsWith("/collections/") ? "/shop" : baseUrl);
-    });
+    router.push(baseUrl.startsWith("/collections/") ? "/shop" : baseUrl);
     setIsMobileFilterOpen(false);
   };
 

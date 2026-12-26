@@ -1,11 +1,9 @@
-"use client";
-
 import React, { useEffect } from "react";
 import { useCart } from "@/context/CartContext";
 import { useSettings } from "@/context/SettingsContext";
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, Loader2, Sparkles, ShieldCheck } from "lucide-react";
-import Link from "next/link";
-import Image from "next/image";
+import Link from "@/framework/Link";
+import Image from "@/framework/Image";
 import { formatPrice } from "@/lib/utils";
 
 export function CartDrawerPanel() {

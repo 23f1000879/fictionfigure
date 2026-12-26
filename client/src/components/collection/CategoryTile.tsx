@@ -1,6 +1,6 @@
 import React from "react";
-import Link from "next/link";
-import Image from "next/image";
+import Link from "@/framework/Link";
+import Image from "@/framework/Image";
 import { ArrowRight, FolderTree } from "lucide-react";
 
 export interface CategoryTileData {

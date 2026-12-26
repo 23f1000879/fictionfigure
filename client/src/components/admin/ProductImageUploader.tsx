@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState, useRef, useEffect } from "react";
 import { UploadCloud, Image as ImageIcon, X, RefreshCw, Link as LinkIcon, Loader2, AlertCircle } from "lucide-react";
 import { API_BASE, adminFetch } from "@/lib/api";

@@ -1,8 +1,6 @@
-"use client";
-
 import React, { useState, useRef, useEffect } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/framework/Link";
+import { useRouter } from "@/framework/router";
 import { ArrowRight, Loader2, ArrowLeft, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { normalizeIndianPhone, formatDisplayPhone } from "@/lib/phone";
 import { MSG91OTPWidget, MSG91VerificationPayload } from "@/components/auth/MSG91OTPWidget";

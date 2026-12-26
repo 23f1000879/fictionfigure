@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
@@ -355,7 +353,7 @@ export function ProductImageManager({ value, onChange, onBusyChange, max = MAX_P
               data-image-tile={idx}
             >
               <div className="relative aspect-square bg-[#F7F7F5] flex items-center justify-center overflow-hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {/* eslint-disable-line */}
                 <img
                   src={replacement?.preview || url}
                   alt={isCover ? "Cover image" : `Gallery image ${idx + 1}`}
@@ -446,7 +444,7 @@ export function ProductImageManager({ value, onChange, onBusyChange, max = MAX_P
         {newUploads.map((job) => (
           <li key={job.id} className="relative bg-white border-2 border-dashed border-[#E5E5E2] flex flex-col" data-upload-status={job.status}>
             <div className="relative aspect-square bg-[#F7F7F5] flex items-center justify-center overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {/* eslint-disable-line */}
               <img src={job.preview} alt="" className="w-full h-full object-contain opacity-50" />
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 p-2 text-center">
                 {job.status === "error" ? (

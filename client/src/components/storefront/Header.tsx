@@ -1,9 +1,7 @@
-"use client";
-
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/framework/Link";
+import { usePathname } from "@/framework/router";
 import { Search, User, Heart, ShoppingBag, Menu, X, Sun, Moon, Truck } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { useCart } from "@/context/CartContext";

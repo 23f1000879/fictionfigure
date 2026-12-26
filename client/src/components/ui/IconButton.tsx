@@ -1,5 +1,3 @@
-"use client";
-
 import React, { forwardRef } from "react";
 
 export type IconButtonVariant = "surface" | "glass" | "gold" | "ghost" | "danger" | "outline";

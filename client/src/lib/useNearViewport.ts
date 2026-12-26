@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
 
 /** Load below-the-fold UI once, shortly before it scrolls into view. */

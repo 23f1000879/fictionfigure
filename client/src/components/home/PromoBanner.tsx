@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import Link from "@/framework/Link";
 import { ArrowRight } from "lucide-react";
 import { ArtworkFrame } from "@/components/ui/Artwork";
 

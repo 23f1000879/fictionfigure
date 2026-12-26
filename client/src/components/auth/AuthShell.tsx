@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { ShieldCheck, Box, Truck, Sparkles } from "lucide-react";
 import { Header } from "@/components/storefront/Header";

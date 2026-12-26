@@ -1,8 +1,6 @@
-"use client";
-
 import React, { useCallback, useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/framework/Link";
+import { usePathname } from "@/framework/router";
 import { ExternalLink, LogOut, Menu, ShieldCheck } from "lucide-react";
 import { AdminSidebar } from "./AdminSidebar";
 

@@ -10,7 +10,6 @@ export const SITE_TAGLINE = "Collect · Imagine · Own";
 export const SITE_DESCRIPTION =
   "Fiction Figures (fictionfigures.in) is an Indian online store for anime figures, action figures, collectible statues, keychains and mystery boxes. Pan-India delivery, Cash on Delivery and UPI.";
 export const OG_IMAGE = { url: "/og-image.png", width: 1200, height: 630, alt: "Fiction Figures — anime figures and collectibles in India" };
-/** Next.js replaces (does not merge) a parent's openGraph object, so every page spreads these. */
 export const OPEN_GRAPH_DEFAULTS = { siteName: SITE_NAME, locale: "en_IN", type: "website" as const };
 export const LOGO_URL = `${SITE_URL}/icon-512.png`;
 export const INSTAGRAM_URL = "https://www.instagram.com/fictionfiguresclub/";
@@ -232,7 +231,7 @@ export const jsonLd = (data: unknown) => ({ __html: JSON.stringify(data).replace
 export async function getStoreFacts(): Promise<StoreFacts> {
   try {
     const { API_BASE } = await import("@/lib/api");
-    const res = await fetch(`${API_BASE}/settings`, { next: { revalidate: 300 } });
+    const res = await fetch(`${API_BASE}/settings`, { signal: AbortSignal.timeout(15000) });
     if (!res.ok) return DEFAULT_STORE_FACTS;
     const data = await res.json();
     return storeFactsFromSettings(data?.settings);

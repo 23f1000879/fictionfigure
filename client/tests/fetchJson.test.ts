@@ -4,7 +4,7 @@ import { fetchJsonOrThrow } from "../src/lib/fetchJson.ts";
 
 const realFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = realFetch; });
-const opts = { revalidate: 60, retryDelaysMs: [1, 1] };
+const opts = { retryDelaysMs: [1, 1] };
 
 function respond(...replies: (Response | Error)[]) {
   let calls = 0;

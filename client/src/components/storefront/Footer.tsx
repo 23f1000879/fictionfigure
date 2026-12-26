@@ -1,7 +1,5 @@
-"use client";
-
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/framework/Link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Award, Box, MapPin, Phone, Clock, Truck, ShieldCheck, Mail, Sparkles } from "lucide-react";
 import { API_BASE } from "@/lib/api";

@@ -1,11 +1,23 @@
-import { ProductFilterInput } from "@/lib/schemas/product";
 import { API_BASE } from "@/lib/api";
 import { fetchJsonOrThrow } from "@/lib/fetchJson";
 import { expandCatalogSearch } from "@/lib/typoSearch";
 
+export interface ProductFilters {
+  query?: string;
+  category?: string;
+  brand?: string;
+  franchise?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  inStockOnly?: boolean;
+  sortBy?: string;
+  page?: number;
+  limit?: number;
+}
+
 /** For cached pages: throws when the API is down so an empty page is never saved. */
 export async function getCategoriesOrThrow(): Promise<any[]> {
-  const data = await fetchJsonOrThrow(`${API_BASE}/products/categories`, { revalidate: 60 });
+  const data = await fetchJsonOrThrow(`${API_BASE}/products/categories`);
   return data.categories || [];
 }
 
@@ -14,13 +26,13 @@ export async function getProductListOrThrow(params: { sortBy?: string; limit: nu
   const query = new URLSearchParams();
   if (params.sortBy) query.set("sortBy", params.sortBy);
   query.set("limit", String(params.limit));
-  const data = await fetchJsonOrThrow(`${API_BASE}/products?${query.toString()}`, { revalidate: 60 });
+  const data = await fetchJsonOrThrow(`${API_BASE}/products?${query.toString()}`);
   return data.products || [];
 }
 
 export async function getCategories() {
   try {
-    const res = await fetch(`${API_BASE}/products/categories`, { next: { revalidate: 60 } });
+    const res = await fetch(`${API_BASE}/products/categories`, { signal: AbortSignal.timeout(15000) });
     if (res.ok) {
       const data = await res.json();
       return data.categories || [];
@@ -31,21 +43,7 @@ export async function getCategories() {
   return [];
 }
 
-export async function getCategoryBySlug(slug: string) {
-  try {
-    const res = await fetch(`${API_BASE}/products/categories`, { next: { revalidate: 60 } });
-    if (res.ok) {
-      const data = await res.json();
-      const cat = (data.categories || []).find((c: any) => c.slug === slug);
-      return cat || null;
-    }
-  } catch (e) {
-    console.error("getCategoryBySlug error:", e);
-  }
-  return null;
-}
-
-export async function getProducts(filters: Partial<ProductFilterInput> & { sortBy?: string; inStockOnly?: boolean } = {}) {
+export async function getProducts(filters: ProductFilters = {}) {
   const exact = await fetchProducts(filters);
   if (!filters.query?.trim() || exact.totalCount > 0) return { ...exact, searchExpanded: false };
   const expanded = await expandCatalogSearch(
@@ -57,7 +55,7 @@ export async function getProducts(filters: Partial<ProductFilterInput> & { sortB
   return expanded ? { ...exact, ...expanded, searchExpanded: true } : { ...exact, searchExpanded: false };
 }
 
-async function fetchProducts(filters: Partial<ProductFilterInput> & { sortBy?: string; inStockOnly?: boolean } = {}) {
+async function fetchProducts(filters: ProductFilters = {}) {
   try {
     const queryParams = new URLSearchParams();
     if (filters.query) queryParams.set("query", filters.query);
@@ -71,7 +69,7 @@ async function fetchProducts(filters: Partial<ProductFilterInput> & { sortBy?: s
     if (filters.limit) queryParams.set("limit", String(filters.limit));
     if (filters.page) queryParams.set("page", String(filters.page));
 
-    const res = await fetch(`${API_BASE}/products?${queryParams.toString()}`, { next: { revalidate: 60 } });
+    const res = await fetch(`${API_BASE}/products?${queryParams.toString()}`, { signal: AbortSignal.timeout(15000) });
     if (res.ok) {
       const data = await res.json();
       return {
@@ -82,6 +80,7 @@ async function fetchProducts(filters: Partial<ProductFilterInput> & { sortBy?: s
         categories: data.categories || [],
         brands: data.brands || [],
         franchises: data.franchises || [],
+        failed: false,
       };
     }
   } catch (e) {
@@ -96,43 +95,21 @@ async function fetchProducts(filters: Partial<ProductFilterInput> & { sortBy?: s
     categories: [],
     brands: [],
     franchises: [],
+    /** The API did not answer, so "no products" may be wrong. */
+    failed: true,
   };
 }
 
 /**
- * Product pages are cached (ISR), so a temporary API failure must not be mistaken for "no such
+ * Product pages are cached, so a temporary API failure must not be mistaken for "no such
  * product": that would cache a 404. Only a real 404 returns product: null; any other failure
- * throws, and Next.js keeps serving the last good cached page instead.
+ * throws, and visitors keep seeing the last good cached page instead.
  */
 export async function getProductBySlug(slug: string) {
-  const res = await fetch(`${API_BASE}/products/${encodeURIComponent(slug)}`, { next: { revalidate: 60 } });
+  const res = await fetch(`${API_BASE}/products/${encodeURIComponent(slug)}`, { signal: AbortSignal.timeout(15000) });
   if (res.ok) return await res.json();
   if (res.status === 404 || res.status === 400) {
     return { product: null, relatedProducts: [] };
   }
   throw new Error(`getProductBySlug: API responded ${res.status}`);
-}
-
-export async function getBrandsAndMetadata() {
-  try {
-    const res = await fetch(`${API_BASE}/products?limit=100`, { next: { revalidate: 60 } });
-    if (res.ok) {
-      const data = await res.json();
-      return {
-        brands: data.brands || [],
-        franchises: data.franchises || [],
-        materials: ["PVC & ABS", "Polystone Resin", "Soft Vinyl", "Cold Cast Metal"],
-        scales: ["1/6 Scale", "1/4 Scale", "1/7 Scale", "10-Inch Vinyl"],
-      };
-    }
-  } catch (e) {
-    console.error("getBrandsAndMetadata error:", e);
-  }
-
-  return {
-    brands: [],
-    franchises: [],
-    materials: [],
-    scales: [],
-  };
 }

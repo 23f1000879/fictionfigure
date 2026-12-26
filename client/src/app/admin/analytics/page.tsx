@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useEffect, useState } from "react";
 import { formatPrice } from "@/lib/utils";
 import { Loader2, TrendingUp, ShoppingBag, Users, AlertTriangle, Tag, Calendar, Package } from "lucide-react";

@@ -1,7 +1,4 @@
-"use client";
-
-import Script from "next/script";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/framework/router";
 import { useEffect, useState } from "react";
 
 type SakugaFX = {
@@ -26,6 +23,23 @@ export function SakugaMotion() {
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
+
+  // Decorative, so it is fetched only once the page has finished loading and the browser is idle.
+  useEffect(() => {
+    if (!enabled || ready) return;
+    let alive = true;
+    const idle = window.requestIdleCallback || ((run: () => void) => window.setTimeout(run, 1));
+    const start = () => idle(() => {
+      if (!alive) return;
+      const script = document.createElement("script");
+      script.src = "/sakuga-vfx/core.js";
+      script.onload = () => { if (alive) setReady(true); };
+      document.body.appendChild(script);
+    });
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => { alive = false; window.removeEventListener("load", start); };
+  }, [ready, enabled]);
 
   useEffect(() => {
     if (!ready || !enabled) return;
@@ -69,5 +83,5 @@ export function SakugaMotion() {
     };
   }, [ready, enabled]);
 
-  return enabled ? <Script src="/sakuga-vfx/core.js" strategy="lazyOnload" onReady={() => setReady(true)} /> : null;
+  return null;
 }

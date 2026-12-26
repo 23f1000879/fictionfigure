@@ -1,0 +1,27 @@
+{
+  "name": "Fiction Figures — Anime Figures & Collectibles",
+  "short_name": "Fiction Figures",
+  "description": "Fiction Figures (fictionfigures.in) is an Indian online store for anime figures, action figures, collectible statues, keychains and mystery boxes. Pan-India delivery, Cash on Delivery and UPI.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#08090B",
+  "theme_color": "#08090B",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

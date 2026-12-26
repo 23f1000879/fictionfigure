@@ -1,7 +1,5 @@
-"use client";
-
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/framework/Link";
 import { FolderTree, Plus, Edit2, Trash2, ArrowUpRight, Loader2, AlertCircle, CheckCircle2, Package } from "lucide-react";
 import { ProductImageUploader } from "@/components/admin/ProductImageUploader";
 import { API_BASE, adminFetch } from "@/lib/api";

@@ -1,8 +1,6 @@
-"use client";
-
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/framework/Link";
+import { useRouter } from "@/framework/router";
 import { Package, Loader2, CheckCircle2, ArrowRight, MapPin, Heart } from "lucide-react";
 import { formatDisplayPhone } from "@/lib/phone";
 import { formatPrice, formatDate } from "@/lib/utils";

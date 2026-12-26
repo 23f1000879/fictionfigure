@@ -1,5 +1,5 @@
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/framework/Image";
+import Link from "@/framework/Link";
 import { BookOpen, Sparkles, Gift } from "lucide-react";
 
 export function GiftFinder() {

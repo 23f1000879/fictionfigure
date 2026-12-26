@@ -8,6 +8,7 @@ server/node_modules/
 # Build outputs
 .next/
 client/.next/
+client/dist/
 server/dist/
 /out/
 /build/

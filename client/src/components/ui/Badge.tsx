@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 
 export type BadgeVariant = "gold" | "success" | "warning" | "danger" | "neutral" | "purple" | "cyan" | "outline";

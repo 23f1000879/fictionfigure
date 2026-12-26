@@ -1,6 +1,5 @@
-"use client";
 import React from "react";
-import Link from "next/link";
+import Link from "@/framework/Link";
 import { ProductCard } from "@/components/product/ProductCard";
 export interface ProductItem {
  id:string;name:string;slug:string;brand:string;price:number;compareAtPrice?:number|null;rating?:number|null;reviewCount?:number|null;category?:{name:string};images:{url:string;altText?:string|null}[];variants?:{id:string;title:string;price:number;sku:string;inventoryCount:number}[];

@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fiction Figures
 
-## Getting Started
+Online store: a storefront/admin website (`client`) and an API (`server`).
 
-First, run the development server:
+| Folder | What it is | Built with |
+|---|---|---|
+| `client` | Website and admin panel, rendered on the server | Preact, Vite, Tailwind, a small Node server |
+| `server` | API: products, orders, payments, sign-in | Express, Prisma, PostgreSQL |
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd client && npm install && npm run dev     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm test` and `npm run typecheck` check the code; `npm run build && npm start` runs the production version.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy `client` (Hostinger Node.js web app)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Setting | Value |
+|---|---|
+| Framework | Other / Express (not Next.js) |
+| Node version | 22.x |
+| Root directory | `client` |
+| Build command | `build` |
+| Entry file | `server.js` |
 
-## Learn More
+Environment variables are read **when building**, so redeploy after changing one:
+`NEXT_PUBLIC_API_URL` (required), `NEXT_PUBLIC_MSG91_WIDGET_ID`, `NEXT_PUBLIC_MSG91_TOKEN_AUTH`.
+They kept their old names so existing settings keep working.
 
-To learn more about Next.js, take a look at the following resources:
+## How pages work
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `client/src/app/<path>/page.tsx` is a page; `[slug]` folders are parameters.
+- `page.server.ts` next to it loads its data and sets its title, description and structured data. Pages without one are listed in `src/server/staticPages.ts`.
+- Rendered pages are kept in memory for 60 seconds. If the API is down, the last good copy stays up (`src/server/pageCache.ts`).
+- `src/framework` holds the router, `Link`, `Image` and on-demand loading.

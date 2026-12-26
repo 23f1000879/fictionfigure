@@ -1,8 +1,6 @@
-"use client";
-
-import React, { useEffect, Suspense } from "react";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import React, { useEffect } from "react";
+import Link from "@/framework/Link";
+import { useRouter, useSearchParams } from "@/framework/router";
 import { API_BASE } from "@/lib/api";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { PhoneAuthFlow, AuthenticatedUser } from "@/components/auth/PhoneAuthFlow";
@@ -10,7 +8,7 @@ import { PhoneAuthFlow, AuthenticatedUser } from "@/components/auth/PhoneAuthFlo
 /** Only same-site paths are allowed as post-login destinations (blocks //evil.example). */
 const safeRedirect = (value: string | null) => (value && value.startsWith("/") && !value.startsWith("//") ? value : null);
 
-function LoginForm() {
+export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = safeRedirect(searchParams.get("redirect"));
@@ -31,7 +29,6 @@ function LoginForm() {
         if (data.authenticated && data.user) routeAfterSignIn(data.user);
       })
       .catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [redirectUrl]);
 
   const handleAuthenticated = (token: string, user: AuthenticatedUser) => {
@@ -49,13 +46,5 @@ function LoginForm() {
         </Link>
       </div>
     </AuthShell>
-  );
-}
-
-export default function LoginPage() {
-  return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-[#9A9DA5]">Loading sign in…</div>}>
-      <LoginForm />
-    </Suspense>
   );
 }

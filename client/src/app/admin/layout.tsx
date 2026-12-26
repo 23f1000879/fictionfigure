@@ -1,8 +1,6 @@
-"use client";
-
 import React, { useEffect, useState } from "react";
 import "./admin.css";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/framework/router";
 import { AdminWorkspace } from "@/components/admin/AdminWorkspace";
 import { ShieldAlert, Loader2 } from "lucide-react";
 import { API_BASE } from "@/lib/api";

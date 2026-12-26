@@ -1,6 +1,4 @@
-"use client";
-
-import Link from "next/link";
+import Link from "@/framework/Link";
 import { formatPrice, formatDate } from "@/lib/utils";
 import { AlertCircle, Boxes, Clock, Image, Package, Plus, Settings2, ShieldCheck, ShoppingBag, TrendingUp } from "lucide-react";
 
@@ -46,6 +44,6 @@ export function AdminOverview({ stats, errorMsg }: { stats: any; errorMsg: strin
       ].map(({ href, icon: Icon, title, note, tone }) => <Link href={href} key={href}><span className={`admin-metric-icon ${tone}`}><Icon size={20} /></span><span><strong>{title}</strong><small>{note}</small></span></Link>)}</div></section>
     </div>
 
-    <section className="admin-panel admin-system-details" aria-labelledby="system-details-title"><div className="admin-panel-heading"><div><h2 id="system-details-title"><ShieldCheck size={18} /> System status</h2><p>Existing connection reference. This panel is not an independent health check.</p></div></div><div className="admin-system-grid"><div><span>Express API Server</span><strong>Port 5000 OK</strong></div><div><span>Next.js Storefront</span><strong>Port 3000 OK</strong></div><div><span>Database Engine</span><strong>Neon PostgreSQL OK</strong></div></div></section>
+    <section className="admin-panel admin-system-details" aria-labelledby="system-details-title"><div className="admin-panel-heading"><div><h2 id="system-details-title"><ShieldCheck size={18} /> System status</h2><p>Existing connection reference. This panel is not an independent health check.</p></div></div><div className="admin-system-grid"><div><span>Express API Server</span><strong>Port 5000 OK</strong></div><div><span>Storefront</span><strong>Port 3000 OK</strong></div><div><span>Database Engine</span><strong>Neon PostgreSQL OK</strong></div></div></section>
   </div>;
 }

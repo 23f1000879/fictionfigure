@@ -1,7 +1,4 @@
-"use client";
-
 import React, { useEffect, useMemo, useState } from "react";
-import QRCode from "qrcode";
 import { Loader2, ShieldCheck, AlertCircle } from "lucide-react";
 import { UpiAppButtons } from "@/components/checkout/UpiAppButtons";
 import { API_BASE } from "@/lib/api";
@@ -75,7 +72,6 @@ export function UpiPaymentQr({ upiId, payeeName, cartItems, couponCode, displaye
       controller.abort();
     };
     // cartKey captures the relevant cart/coupon changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cartKey]);
 
   const uri = amount !== null && upiId ? buildUpiUri({ upiId, payeeName, amount }) : "";
@@ -83,7 +79,8 @@ export function UpiPaymentQr({ upiId, payeeName, cartItems, couponCode, displaye
   useEffect(() => {
     if (!uri) return;
     let alive = true;
-    QRCode.toDataURL(uri, { errorCorrectionLevel: "M", margin: 2, width: 480, color: { dark: "#08090B", light: "#FFFFFF" } })
+    import("qrcode")
+      .then(({ default: QRCode }) => QRCode.toDataURL(uri, { errorCorrectionLevel: "M", margin: 2, width: 480, color: { dark: "#08090B", light: "#FFFFFF" } }))
       .then((url) => {
         if (alive) {
           setQrDataUrl(url);
@@ -119,7 +116,6 @@ export function UpiPaymentQr({ upiId, payeeName, cartItems, couponCode, displaye
 
       <div className="relative mx-auto w-[min(240px,70vw)] aspect-square rounded-[12px] bg-[#FFFFFF] border-2 border-[#F5C518]/60 p-2 shadow-[0_0_30px_-8px_rgba(245,197,24,0.4)] flex items-center justify-center">
         {status === "ready" && qrDataUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={qrDataUrl}
             alt={`UPI payment QR for ${amount !== null ? formatPrice(amount) : "your order"} to ${upiId}`}

@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { Header } from "@/components/storefront/Header";
 import { Footer } from "@/components/storefront/Footer";

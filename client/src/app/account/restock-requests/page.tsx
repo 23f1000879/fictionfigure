@@ -1,9 +1,7 @@
-"use client";
-
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
+import Link from "@/framework/Link";
+import Image from "@/framework/Image";
+import { useRouter } from "@/framework/router";
 import { Bell, Loader2, Package, Check, Trash2, ArrowRight } from "lucide-react";
 import { API_BASE, safeApiFetch } from "@/lib/api";
 import { formatPrice, formatDate } from "@/lib/utils";
