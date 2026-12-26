@@ -20,7 +20,12 @@ const payments_js_1 = __importDefault(require("./routes/payments.js"));
 const wishlist_js_1 = __importDefault(require("./routes/wishlist.js"));
 const reviews_js_1 = __importDefault(require("./routes/reviews.js"));
 const orders_js_1 = __importDefault(require("./routes/orders.js"));
+const stripInternalFields_1 = require("./middleware/stripInternalFields");
 const restockRequests_js_1 = __importDefault(require("./routes/restockRequests.js"));
+const jwtSecret_js_1 = require("./config/jwtSecret.js");
+const security_js_1 = require("./utils/security.js");
+// Fail fast: in production the server will not start without a strong JWT_SECRET.
+(0, jwtSecret_js_1.getJwtSecret)();
 const app = (0, express_1.default)();
 app.set("trust proxy", true);
 const PORT = process.env.PORT || 5000;
@@ -91,6 +96,8 @@ app.options("*", (0, cors_1.default)(corsOptions));
 // RAW BODY PARSER FOR RAZORPAY WEBHOOK SIGNATURE VERIFICATION (MUST COME BEFORE express.json())
 app.use("/api/payments/razorpay/webhook", express_1.default.raw({ type: "application/json" }));
 app.use(express_1.default.json());
+// Storefront responses never expose internal product fields (admin routes keep them).
+app.use(stripInternalFields_1.stripInternalFields);
 // Serve uploads directory statically
 app.use("/uploads", express_1.default.static(path_1.default.join(process.cwd(), "uploads")));
 // Safe diagnostic log (DO NOT print secret value)
@@ -115,7 +122,7 @@ app.use("/api/restock-requests", restockRequests_js_1.default);
 app.use("/api/products", products_js_1.default);
 // Health Check Endpoint
 app.get("/api/health", (req, res) => {
-    res.json({ status: "OK", server: "FictionFigure Express Server", port: PORT });
+    res.json({ status: "OK", server: "FictionFigure Express Server", port: PORT, yourIp: (0, security_js_1.clientIp)(req) });
 });
 // Production Service & Version Verification Endpoint (Phase 2)
 app.get("/api/version", (req, res) => {

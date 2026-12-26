@@ -4,9 +4,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.requireAdmin = exports.requireAuth = void 0;
+const jwtSecret_js_1 = require("../config/jwtSecret.js");
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const db_js_1 = require("../db.js");
-const JWT_SECRET = process.env.JWT_SECRET || "fictionfigure_jwt_secret_key_2026";
 /**
  * Require valid JWT authentication for any logged-in user.
  * Rejects blocked users automatically.
@@ -20,7 +20,7 @@ const requireAuth = async (req, res, next) => {
         const token = authHeader.substring(7);
         let decoded;
         try {
-            decoded = jsonwebtoken_1.default.verify(token, JWT_SECRET);
+            decoded = jsonwebtoken_1.default.verify(token, (0, jwtSecret_js_1.getJwtSecret)());
         }
         catch (e) {
             return res.status(401).json({ success: false, error: "Invalid or expired session token." });
@@ -63,7 +63,7 @@ const requireAdmin = async (req, res, next) => {
         const token = authHeader.substring(7);
         let decoded;
         try {
-            decoded = jsonwebtoken_1.default.verify(token, JWT_SECRET);
+            decoded = jsonwebtoken_1.default.verify(token, (0, jwtSecret_js_1.getJwtSecret)());
         }
         catch (e) {
             return res.status(401).json({ success: false, error: "Invalid or expired admin session token." });

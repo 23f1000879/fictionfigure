@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.REVENUE_ELIGIBLE_ORDER_WHERE = exports.REVENUE_ELIGIBLE_STATUSES = exports.CANCELLED_ORDER_STATUS = void 0;
+exports.REVENUE_ELIGIBLE_ORDER_WHERE = exports.REVENUE_ELIGIBLE_STATUSES = exports.CANCELLED_ORDER_STATUS = exports.imageUploadHandler = exports.SITE_IMAGE_MAX_MB = exports.PRODUCT_IMAGE_MAX_MB = void 0;
 exports.isRevenueEligibleOrder = isRevenueEligibleOrder;
 const express_1 = require("express");
 const multer_1 = __importDefault(require("multer"));
@@ -13,6 +13,8 @@ const cloudinary_1 = require("cloudinary");
 const auth_js_1 = require("../middleware/auth.js");
 const db_js_1 = require("../db.js");
 const settings_js_1 = require("./settings.js");
+const products_js_1 = require("./products.js");
+const productImages_js_1 = require("../utils/productImages.js");
 const router = (0, express_1.Router)();
 if (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET) {
     cloudinary_1.v2.config({
@@ -37,90 +39,212 @@ const storage = multer_1.default.diskStorage({
         cb(null, uniqueName);
     },
 });
-const upload = (0, multer_1.default)({
+/** Upload size caps. Homepage hero/slide art is full-width, so it gets Cloudinary's free-plan maximum. */
+exports.PRODUCT_IMAGE_MAX_MB = 5;
+exports.SITE_IMAGE_MAX_MB = 10;
+const makeUpload = (maxMb) => (0, multer_1.default)({
     storage,
     limits: {
-        fileSize: 5 * 1024 * 1024, // 5 MB Max File Size
+        fileSize: maxMb * 1024 * 1024,
     },
     fileFilter: (_req, file, cb) => {
         const validMimeTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
         const ext = path_1.default.extname(file.originalname).toLowerCase();
-        if (validMimeTypes.includes(file.mimetype) || [".jpg", ".jpeg", ".png", ".webp"].includes(ext)) {
+        // Both must look like an image: either one alone is caller-controlled (e.g. "page.html" sent as image/png).
+        if (validMimeTypes.includes(file.mimetype) && [".jpg", ".jpeg", ".png", ".webp"].includes(ext)) {
             cb(null, true);
         }
         else {
-            cb(new Error("Unsupported file type. Only JPG, PNG, and WEBP images up to 5 MB are allowed."));
+            cb(new Error(`Unsupported file type. Only JPG, PNG, and WEBP images up to ${maxMb} MB are allowed.`));
         }
     },
 });
-// 1. Image Upload Endpoint (POST /api/admin/uploads/product-image)
-router.post("/uploads/product-image", (req, res) => {
-    upload.single("image")(req, res, async (err) => {
-        if (err) {
-            if (err instanceof multer_1.default.MulterError && err.code === "LIMIT_FILE_SIZE") {
-                return res.status(400).json({ error: "File exceeds 5 MB size limit." });
+/** Shared upload handler: multer parse + validation, then Cloudinary (or local dev storage). */
+const imageUploadHandler = (maxMb) => {
+    const upload = makeUpload(maxMb);
+    return (req, res) => {
+        upload.single("image")(req, res, async (err) => {
+            if (err) {
+                if (err instanceof multer_1.default.MulterError && err.code === "LIMIT_FILE_SIZE") {
+                    return res.status(400).json({ error: `File exceeds ${maxMb} MB size limit.` });
+                }
+                return res.status(400).json({ error: err.message || "Failed to upload image." });
             }
-            return res.status(400).json({ error: err.message || "Failed to upload image." });
-        }
-        if (!req.file) {
-            return res.status(400).json({ error: "No image file provided in upload request." });
-        }
-        // Check if Cloudinary credentials are configured for production storage
-        const hasCloudinary = Boolean(process.env.CLOUDINARY_CLOUD_NAME &&
-            process.env.CLOUDINARY_API_KEY &&
-            process.env.CLOUDINARY_API_SECRET);
-        if (hasCloudinary) {
-            try {
-                const uploadResult = await cloudinary_1.v2.uploader.upload(req.file.path, {
-                    folder: "fictionfigure/products",
-                    resource_type: "image",
-                });
-                // Clean up temporary local file after Cloudinary upload
-                fs_1.default.unlink(req.file.path, () => { });
-                return res.json({
-                    success: true,
-                    url: uploadResult.secure_url,
-                    filename: uploadResult.public_id,
-                });
+            if (!req.file) {
+                return res.status(400).json({ error: "No image file provided in upload request." });
             }
-            catch (cloudErr) {
-                console.error("Cloudinary upload error:", cloudErr);
+            // Check if Cloudinary credentials are configured for production storage
+            const hasCloudinary = Boolean(process.env.CLOUDINARY_CLOUD_NAME &&
+                process.env.CLOUDINARY_API_KEY &&
+                process.env.CLOUDINARY_API_SECRET);
+            if (hasCloudinary) {
+                try {
+                    const uploadResult = await cloudinary_1.v2.uploader.upload(req.file.path, {
+                        folder: "fictionfigure/products",
+                        resource_type: "image",
+                    });
+                    // Clean up temporary local file after Cloudinary upload
+                    fs_1.default.unlink(req.file.path, () => { });
+                    return res.json({
+                        success: true,
+                        url: uploadResult.secure_url,
+                        filename: uploadResult.public_id,
+                    });
+                }
+                catch (cloudErr) {
+                    console.error("Cloudinary upload error:", cloudErr);
+                    if (req.file)
+                        fs_1.default.unlink(req.file.path, () => { });
+                    if (process.env.NODE_ENV === "production") {
+                        return res.status(500).json({
+                            error: cloudErr.message || "Failed to upload image to Cloudinary storage.",
+                        });
+                    }
+                }
+            }
+            else if (process.env.NODE_ENV === "production") {
                 if (req.file)
                     fs_1.default.unlink(req.file.path, () => { });
-                if (process.env.NODE_ENV === "production") {
-                    return res.status(500).json({
-                        error: cloudErr.message || "Failed to upload image to Cloudinary storage.",
+                return res.status(500).json({
+                    error: "Cloudinary storage is not configured.",
+                });
+            }
+            // Local development fallback storage
+            let baseUrl = "";
+            if (process.env.PUBLIC_API_URL && process.env.PUBLIC_API_URL.trim()) {
+                baseUrl = process.env.PUBLIC_API_URL.trim().replace(/\/$/, "");
+            }
+            else {
+                const host = req.get("host") || "localhost:5000";
+                const protocol = req.headers["x-forwarded-proto"] || req.protocol || "http";
+                baseUrl = `${protocol}://${host}`;
+            }
+            const imageUrl = `${baseUrl}/uploads/products/${req.file.filename}`;
+            res.json({
+                success: true,
+                url: imageUrl,
+                filename: req.file.filename,
+            });
+        });
+    };
+};
+exports.imageUploadHandler = imageUploadHandler;
+// Both upload routes are registered before router.use(requireAdmin) below, so each guards itself.
+// 1. Product images (POST /api/admin/uploads/product-image) — unchanged 5 MB limit.
+router.post("/uploads/product-image", auth_js_1.requireAdmin, (0, exports.imageUploadHandler)(exports.PRODUCT_IMAGE_MAX_MB));
+// 1b. Homepage hero background and carousel slide images (POST /api/admin/uploads/site-image).
+router.post("/uploads/site-image", auth_js_1.requireAdmin, (0, exports.imageUploadHandler)(exports.SITE_IMAGE_MAX_MB));
+// Enforce Strict Admin Authentication & Authorization Across All Admin Console Endpoints
+router.use(auth_js_1.requireAdmin);
+/**
+ * GET /api/admin/media
+ * Admin Media Library & Asset Usage Tracker
+ */
+router.get("/media", async (_req, res) => {
+    try {
+        const productImages = await db_js_1.prisma.productImage.findMany({
+            select: {
+                id: true,
+                url: true,
+                altText: true,
+                // ProductImage has no timestamp of its own; the parent product's creation date is used.
+                product: {
+                    select: { id: true, name: true, slug: true, createdAt: true },
+                },
+            },
+            orderBy: { product: { createdAt: "desc" } },
+        });
+        const categories = await db_js_1.prisma.category.findMany({
+            where: { imageUrl: { not: null } },
+            select: { id: true, name: true, slug: true, imageUrl: true },
+        });
+        const settings = await db_js_1.prisma.storeSetting.findMany();
+        const settingsMap = {};
+        settings.forEach((s) => (settingsMap[s.key] = s.value));
+        const mediaMap = new Map();
+        // 1. Collect Product Images
+        productImages.forEach((img) => {
+            if (!img.url)
+                return;
+            const existing = mediaMap.get(img.url) || {
+                url: img.url,
+                createdAt: img.product.createdAt,
+                usage: [],
+            };
+            existing.usage.push({
+                type: "product",
+                id: img.product.id,
+                title: img.product.name,
+                slug: img.product.slug,
+            });
+            mediaMap.set(img.url, existing);
+        });
+        // 2. Collect Category Images
+        categories.forEach((cat) => {
+            if (!cat.imageUrl)
+                return;
+            const existing = mediaMap.get(cat.imageUrl) || {
+                url: cat.imageUrl,
+                createdAt: new Date(),
+                usage: [],
+            };
+            existing.usage.push({
+                type: "category",
+                id: cat.id,
+                title: cat.name,
+                slug: cat.slug,
+            });
+            mediaMap.set(cat.imageUrl, existing);
+        });
+        // 3. Scan Hero Carousel Slides
+        if (settingsMap.homepage_carousel_slides_json) {
+            try {
+                const slides = JSON.parse(settingsMap.homepage_carousel_slides_json);
+                if (Array.isArray(slides)) {
+                    slides.forEach((slide) => {
+                        if (slide.image) {
+                            const existing = mediaMap.get(slide.image) || {
+                                url: slide.image,
+                                createdAt: new Date(),
+                                usage: [],
+                            };
+                            existing.usage.push({
+                                type: "hero_slide",
+                                id: slide.id || "hero",
+                                title: slide.title || "Hero Slide",
+                            });
+                            mediaMap.set(slide.image, existing);
+                        }
                     });
                 }
             }
+            catch (e) { }
         }
-        else if (process.env.NODE_ENV === "production") {
-            if (req.file)
-                fs_1.default.unlink(req.file.path, () => { });
-            return res.status(500).json({
-                error: "Cloudinary storage is not configured.",
+        // 4. Scan Main Hero Image
+        if (settingsMap.homepage_hero_image_url) {
+            const url = settingsMap.homepage_hero_image_url;
+            const existing = mediaMap.get(url) || {
+                url,
+                createdAt: new Date(),
+                usage: [],
+            };
+            existing.usage.push({
+                type: "hero_main",
+                title: "Main Hero Poster",
             });
+            mediaMap.set(url, existing);
         }
-        // Local development fallback storage
-        let baseUrl = "";
-        if (process.env.PUBLIC_API_URL && process.env.PUBLIC_API_URL.trim()) {
-            baseUrl = process.env.PUBLIC_API_URL.trim().replace(/\/$/, "");
-        }
-        else {
-            const host = req.get("host") || "localhost:5000";
-            const protocol = req.headers["x-forwarded-proto"] || req.protocol || "http";
-            baseUrl = `${protocol}://${host}`;
-        }
-        const imageUrl = `${baseUrl}/uploads/products/${req.file.filename}`;
+        const items = Array.from(mediaMap.values());
         res.json({
             success: true,
-            url: imageUrl,
-            filename: req.file.filename,
+            media: items,
+            totalCount: items.length,
         });
-    });
+    }
+    catch (err) {
+        res.status(500).json({ success: false, error: err.message || "Failed to load media assets." });
+    }
 });
-// Enforce Strict Admin Authentication & Authorization Across All Admin Console Endpoints
-router.use(auth_js_1.requireAdmin);
 // ==========================================
 // 2. CATEGORIES MANAGEMENT (FULL CRUD)
 // ==========================================
@@ -308,6 +432,25 @@ router.get("/products", async (_req, res) => {
         res.status(500).json({ error: "Failed to fetch products" });
     }
 });
+// Single product for the admin edit form (any status, uncached, full ordered gallery).
+router.get("/products/:id", async (req, res) => {
+    try {
+        const product = await db_js_1.prisma.product.findFirst({
+            where: { OR: [{ id: req.params.id }, { slug: req.params.id }] },
+            include: {
+                category: { select: { id: true, name: true, slug: true } },
+                images: { orderBy: { sortOrder: "asc" } },
+                variants: { include: { inventory: true }, orderBy: { createdAt: "asc" } },
+            },
+        });
+        if (!product)
+            return res.status(404).json({ error: "Product not found" });
+        res.json({ product });
+    }
+    catch (err) {
+        res.status(500).json({ error: "Failed to fetch product" });
+    }
+});
 router.post("/products", async (req, res) => {
     try {
         const { name, slug, brand, shortDescription, description, price, compareAtPrice, sku, categoryId, status, featured, material, scale, franchise, whatsIncluded, images, stockQuantity, isClothing, sizeVariants, } = req.body;
@@ -316,7 +459,11 @@ router.post("/products", async (req, res) => {
         }
         const generatedSlug = (slug || name).toLowerCase().trim().replace(/[^\w ]+/g, "").replace(/ +/g, "-");
         const stock = typeof stockQuantity === "number" ? stockQuantity : Number(stockQuantity) || 0;
-        const imgArray = Array.isArray(images) && images.length > 0 ? images.filter(Boolean) : [];
+        const normalized = (0, productImages_js_1.normalizeProductImages)(images ?? []);
+        if (!normalized.ok)
+            return res.status(400).json({ error: normalized.error });
+        const imageList = normalized.images;
+        const imgArray = imageList.map((img) => img.url);
         const isClothingProduct = Boolean(isClothing);
         let cat = categoryId;
         if (!cat) {
@@ -327,22 +474,36 @@ router.post("/products", async (req, res) => {
             return res.status(400).json({ error: "A category selection is required to publish a product." });
         }
         let variantsToCreate = [];
-        if (isClothingProduct && Array.isArray(sizeVariants) && sizeVariants.length > 0) {
-            variantsToCreate = sizeVariants.map((sv) => {
-                const sizeTitle = String(sv.size || sv.title).trim();
-                const sizeStock = Math.max(0, Number(sv.stock !== undefined ? sv.stock : sv.inventoryCount) || 0);
+        const rawVariants = Array.isArray(req.body.variants)
+            ? req.body.variants
+            : Array.isArray(sizeVariants)
+                ? sizeVariants
+                : [];
+        const hasVariantMode = Boolean(req.body.hasVariants ||
+            req.body.productType === "variants" ||
+            isClothingProduct ||
+            rawVariants.length > 0);
+        if (hasVariantMode && rawVariants.length > 0) {
+            variantsToCreate = rawVariants.map((v, idx) => {
+                const titleStr = String(v.title || v.name || v.size || `Variant ${idx + 1}`).trim();
+                const skuStr = String(v.sku || `${sku}-${titleStr.toUpperCase().replace(/\s+/g, "-")}`).trim();
+                const priceNum = Math.max(0, Number(v.price !== undefined ? v.price : price) || 0);
+                const compareAtNum = v.compareAtPrice ? Math.max(0, Number(v.compareAtPrice) || 0) : null;
+                const stockNum = Math.max(0, Number(v.stock !== undefined ? v.stock : v.inventoryCount) || 0);
+                const imgUrl = v.imageUrl || imgArray[0] || null;
                 return {
-                    title: sizeTitle,
-                    sku: `${sku}-${sizeTitle.toUpperCase()}`,
-                    price: Number(price),
-                    inventoryCount: sizeStock,
-                    imageUrl: imgArray[0] || null,
+                    title: titleStr,
+                    sku: skuStr,
+                    price: priceNum,
+                    compareAtPrice: compareAtNum,
+                    inventoryCount: stockNum,
+                    imageUrl: imgUrl,
                     options: {
-                        create: [{ name: "Size", value: sizeTitle }],
+                        create: [{ name: "Variant", value: titleStr }],
                     },
                     inventory: {
                         create: {
-                            quantity: sizeStock,
+                            quantity: stockNum,
                             reservedQuantity: 0,
                             lowStockThreshold: 3,
                         },
@@ -356,6 +517,7 @@ router.post("/products", async (req, res) => {
                     title: "Standard Edition",
                     sku: `${sku}-STD`,
                     price: Number(price),
+                    compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
                     inventoryCount: stock,
                     imageUrl: imgArray[0] || null,
                     inventory: {
@@ -387,12 +549,7 @@ router.post("/products", async (req, res) => {
                 whatsIncluded: whatsIncluded || null,
                 isClothing: isClothingProduct,
                 images: {
-                    create: imgArray.map((url, idx) => ({
-                        url,
-                        altText: `${name} View ${idx + 1}`,
-                        sortOrder: idx,
-                        isPrimary: idx === 0,
-                    })),
+                    create: (0, productImages_js_1.toImageRows)(imageList, name),
                 },
                 variants: {
                     create: variantsToCreate,
@@ -405,6 +562,7 @@ router.post("/products", async (req, res) => {
                 },
             },
         });
+        (0, products_js_1.clearProductsMetaCache)();
         res.status(201).json({ success: true, product });
     }
     catch (err) {
@@ -436,13 +594,26 @@ router.post("/products", async (req, res) => {
 router.patch("/products/:id", async (req, res) => {
     try {
         const { id } = req.params;
-        const { name, brand, categoryId, status, price, compareAtPrice, shortDescription, description, material, scale, franchise, whatsIncluded, stockQuantity, images, isClothing, sizeVariants, } = req.body;
+        const { name, brand, categoryId, status, price, compareAtPrice, shortDescription, description, material, scale, franchise, whatsIncluded, stockQuantity, images, isClothing, sizeVariants, variants, } = req.body;
         const existingProduct = await db_js_1.prisma.product.findUnique({
             where: { id },
             include: { variants: { include: { inventory: true } } },
         });
         if (!existingProduct)
             return res.status(404).json({ error: "Product not found" });
+        // Validate the gallery before writing anything, so a bad payload changes nothing.
+        let imageList = null;
+        if (images !== undefined) {
+            imageList = (0, productImages_js_1.normalizeProductImages)(images);
+            if (!imageList.ok)
+                return res.status(400).json({ error: imageList.error });
+            if (imageList.images.length === 0) {
+                const existingCount = await db_js_1.prisma.productImage.count({ where: { productId: id } });
+                if (existingCount > 0) {
+                    return res.status(400).json({ error: "A product needs at least one image. Add a new image before removing the last one." });
+                }
+            }
+        }
         const updatedProduct = await db_js_1.prisma.product.update({
             where: { id },
             data: {
@@ -461,35 +632,43 @@ router.patch("/products/:id", async (req, res) => {
                 ...(isClothing !== undefined && { isClothing: Boolean(isClothing) }),
             },
         });
-        const isClothingProduct = isClothing !== undefined ? Boolean(isClothing) : existingProduct.isClothing;
-        if (isClothingProduct && Array.isArray(sizeVariants)) {
-            const activeSizeTitles = new Set();
-            for (const sv of sizeVariants) {
-                const sizeTitle = String(sv.size || sv.title).trim();
-                if (!sizeTitle)
+        const rawVariants = variants !== undefined ? variants : (sizeVariants !== undefined ? sizeVariants : null);
+        if (Array.isArray(rawVariants)) {
+            const activeTitles = new Set();
+            for (const v of rawVariants) {
+                const titleStr = String(v.title || v.name || v.size || "").trim();
+                if (!titleStr)
                     continue;
-                activeSizeTitles.add(sizeTitle);
-                const sizeStock = Math.max(0, Number(sv.stock !== undefined ? sv.stock : sv.inventoryCount) || 0);
-                const existingVariant = existingProduct.variants.find((v) => v.title === sizeTitle);
+                activeTitles.add(titleStr);
+                const skuStr = String(v.sku || `${existingProduct.sku}-${titleStr.toUpperCase().replace(/\s+/g, "-")}`).trim();
+                const priceNum = Math.max(0, Number(v.price !== undefined ? v.price : (price !== undefined ? price : existingProduct.price)) || 0);
+                const compareAtNum = v.compareAtPrice ? Math.max(0, Number(v.compareAtPrice) || 0) : null;
+                const stockNum = Math.max(0, Number(v.stock !== undefined ? v.stock : v.inventoryCount) || 0);
+                const imgUrl = v.imageUrl || null;
+                const existingVariant = existingProduct.variants.find((exV) => exV.id === v.id || exV.title === titleStr);
                 if (existingVariant) {
                     await db_js_1.prisma.productVariant.update({
                         where: { id: existingVariant.id },
                         data: {
-                            inventoryCount: sizeStock,
-                            ...(price !== undefined && { price: Number(price) }),
+                            title: titleStr,
+                            sku: skuStr,
+                            price: priceNum,
+                            compareAtPrice: compareAtNum,
+                            inventoryCount: stockNum,
+                            ...(imgUrl !== undefined && { imageUrl: imgUrl }),
                         },
                     });
                     if (existingVariant.inventory) {
                         await db_js_1.prisma.inventory.update({
                             where: { variantId: existingVariant.id },
-                            data: { quantity: sizeStock },
+                            data: { quantity: stockNum },
                         });
                     }
                     else {
                         await db_js_1.prisma.inventory.create({
                             data: {
                                 variantId: existingVariant.id,
-                                quantity: sizeStock,
+                                quantity: stockNum,
                                 reservedQuantity: 0,
                                 lowStockThreshold: 3,
                             },
@@ -500,16 +679,18 @@ router.patch("/products/:id", async (req, res) => {
                     await db_js_1.prisma.productVariant.create({
                         data: {
                             productId: id,
-                            title: sizeTitle,
-                            sku: `${existingProduct.sku}-${sizeTitle.toUpperCase()}`,
-                            price: Number(price !== undefined ? price : existingProduct.price),
-                            inventoryCount: sizeStock,
+                            title: titleStr,
+                            sku: skuStr,
+                            price: priceNum,
+                            compareAtPrice: compareAtNum,
+                            inventoryCount: stockNum,
+                            imageUrl: imgUrl,
                             options: {
-                                create: [{ name: "Size", value: sizeTitle }],
+                                create: [{ name: "Variant", value: titleStr }],
                             },
                             inventory: {
                                 create: {
-                                    quantity: sizeStock,
+                                    quantity: stockNum,
                                     reservedQuantity: 0,
                                     lowStockThreshold: 3,
                                 },
@@ -518,16 +699,16 @@ router.patch("/products/:id", async (req, res) => {
                     });
                 }
             }
-            // Set stock to 0 for any size variants that were omitted/disabled by admin
-            for (const v of existingProduct.variants) {
-                if (v.title !== "Standard Edition" && !activeSizeTitles.has(v.title)) {
+            // Mark unselected variants stock as 0
+            for (const exV of existingProduct.variants) {
+                if (exV.title !== "Standard Edition" && !activeTitles.has(exV.title)) {
                     await db_js_1.prisma.productVariant.update({
-                        where: { id: v.id },
+                        where: { id: exV.id },
                         data: { inventoryCount: 0 },
                     });
-                    if (v.inventory) {
+                    if (exV.inventory) {
                         await db_js_1.prisma.inventory.update({
-                            where: { variantId: v.id },
+                            where: { variantId: exV.id },
                             data: { quantity: 0 },
                         });
                     }
@@ -546,21 +727,11 @@ router.patch("/products/:id", async (req, res) => {
                 });
             }
         }
-        if (Array.isArray(images)) {
-            const validImages = images.filter(Boolean);
-            await db_js_1.prisma.productImage.deleteMany({ where: { productId: id } });
-            if (validImages.length > 0) {
-                await db_js_1.prisma.productImage.createMany({
-                    data: validImages.map((url, idx) => ({
-                        productId: id,
-                        url,
-                        altText: `${name || existingProduct.name} View ${idx + 1}`,
-                        sortOrder: idx,
-                        isPrimary: idx === 0,
-                    })),
-                });
-            }
+        if (imageList?.ok) {
+            const gallery = imageList.images;
+            await db_js_1.prisma.$transaction((tx) => (0, productImages_js_1.replaceProductImages)(tx, id, gallery, name || existingProduct.name));
         }
+        (0, products_js_1.clearProductsMetaCache)();
         res.json({ success: true, product: updatedProduct });
     }
     catch (err) {
@@ -573,7 +744,7 @@ router.post("/products/:id/duplicate", async (req, res) => {
         const { id } = req.params;
         const orig = await db_js_1.prisma.product.findUnique({
             where: { id },
-            include: { images: true, variants: true },
+            include: { images: { orderBy: { sortOrder: "asc" } }, variants: true },
         });
         if (!orig)
             return res.status(404).json({ error: "Original product not found" });
@@ -1388,6 +1559,8 @@ router.post("/settings", async (req, res) => {
                 create: { key, value: String(value) },
             });
         }
+        // Storefront reads settings through a 30s cache; drop it so changes (e.g. COD on/off) show at once.
+        (0, settings_js_1.clearSettingsCache)();
         res.json({ success: true, section, message: "Settings saved successfully." });
     }
     catch (err) {

@@ -6,11 +6,12 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.updateProductRatingStats = updateProductRatingStats;
 exports.handleGetAdminReviews = handleGetAdminReviews;
 const express_1 = require("express");
+const jwtSecret_js_1 = require("../config/jwtSecret.js");
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const db_js_1 = require("../db.js");
 const auth_js_1 = require("../middleware/auth.js");
 const router = (0, express_1.Router)();
-const JWT_SECRET = process.env.JWT_SECRET || "fictionfigure_jwt_secret_key_2026";
+const MAX_REVIEW_TITLE = 150;
 /**
  * Helper function to recalculate product rating average and count
  */
@@ -124,7 +125,7 @@ router.get("/product/:productId", async (req, res) => {
         if (authHeader && authHeader.startsWith("Bearer ")) {
             try {
                 const token = authHeader.substring(7);
-                const decoded = jsonwebtoken_1.default.verify(token, JWT_SECRET);
+                const decoded = jsonwebtoken_1.default.verify(token, (0, jwtSecret_js_1.getJwtSecret)());
                 if (decoded?.userId) {
                     const userId = decoded.userId;
                     const user = await db_js_1.prisma.user.findUnique({ where: { id: userId } });
@@ -219,6 +220,9 @@ router.post("/product/:productId", auth_js_1.requireAuth, async (req, res) => {
         }
         if (comment && String(comment).length > 2000) {
             return res.status(400).json({ error: "Review comment cannot exceed 2000 characters." });
+        }
+        if (title && String(title).length > MAX_REVIEW_TITLE) {
+            return res.status(400).json({ error: `Review title cannot exceed ${MAX_REVIEW_TITLE} characters.` });
         }
         // Resolve productId if slug was passed
         let targetProduct = await db_js_1.prisma.product.findUnique({
@@ -336,8 +340,12 @@ router.patch("/:reviewId", auth_js_1.requireAuth, async (req, res) => {
             }
             updateData.rating = Math.round(numRating);
         }
-        if (title !== undefined)
+        if (title !== undefined) {
+            if (title && String(title).length > MAX_REVIEW_TITLE) {
+                return res.status(400).json({ error: `Review title cannot exceed ${MAX_REVIEW_TITLE} characters.` });
+            }
             updateData.title = title ? String(title).trim() : null;
+        }
         if (comment !== undefined) {
             if (comment && String(comment).length > 2000) {
                 return res.status(400).json({ error: "Review comment cannot exceed 2000 characters." });
@@ -400,7 +408,7 @@ async function handleGetAdminReviews(req, res) {
         const reviews = await db_js_1.prisma.review.findMany({
             orderBy: { createdAt: "desc" },
             include: {
-                product: { select: { id: true, name: true, slug: true, images: { take: 1 } } },
+                product: { select: { id: true, name: true, slug: true, images: { take: 1, orderBy: { sortOrder: "asc" } } } },
                 user: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } },
             },
         });
