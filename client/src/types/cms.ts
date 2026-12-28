@@ -94,7 +94,16 @@ export interface HomepageSeoConfig {
   ogImage: string;
 }
 
+/** The turning line-up of figures at the top of the homepage. */
+export interface FigureShelfConfig {
+  enabled: boolean;
+  titleLine1: string;
+  titleLine2: string;
+  selectedProductIds: string[]; // in shelf order; empty array = chosen automatically
+}
+
 export interface HomepageCMSConfig {
+  figureShelf?: FigureShelfConfig; // missing in configs saved before the shelf existed
   sectionsOrder: HomepageSectionConfig[];
   shopByCategory: ShopByCategoryConfig;
   newArrivals: ProductSelectionConfig;
@@ -117,8 +126,16 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSectionConfig[] = [
   { id: "trust_strip", name: "Trust Strip", enabled: true, sortOrder: 7 },
 ];
 
+export const DEFAULT_FIGURE_SHELF: FigureShelfConfig = {
+  enabled: true,
+  titleLine1: "Your shelf is",
+  titleLine2: "missing someone.",
+  selectedProductIds: [],
+};
+
 export const DEFAULT_HOMEPAGE_CMS_CONFIG: HomepageCMSConfig = {
   sectionsOrder: DEFAULT_HOMEPAGE_SECTIONS,
+  figureShelf: DEFAULT_FIGURE_SHELF,
   shopByCategory: {
     enabled: true,
     eyebrow: "CURATED UNIVERSE",

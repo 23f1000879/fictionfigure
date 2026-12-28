@@ -32,7 +32,7 @@ export async function load({ query }: PageRequest): Promise<PageResult> {
 
   let title = "Shop Anime Figures & Collectibles Online in India";
   let desc =
-    "Shop anime figures, action figures, collectible statues, keychains and mystery boxes online at Fiction Figures. Pan-India delivery, Cash on Delivery and UPI.";
+    "Shop anime figures, action figures, collectible statues, keychains and mystery boxes online at Fiction Figures. Pan-India delivery and easy UPI payment.";
 
   let isIndexable = true;
   let canonical = "/shop";

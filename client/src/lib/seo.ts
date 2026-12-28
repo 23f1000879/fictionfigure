@@ -8,7 +8,7 @@ export const SITE_NAME = "Fiction Figures";
 export const ALTERNATE_NAMES = ["FictionFigures", "FictionFigure", "Fiction Figure", "fictionfigures.in", "Fiction Figures India"];
 export const SITE_TAGLINE = "Collect · Imagine · Own";
 export const SITE_DESCRIPTION =
-  "Fiction Figures (fictionfigures.in) is an Indian online store for anime figures, action figures, collectible statues, keychains and mystery boxes. Pan-India delivery, Cash on Delivery and UPI.";
+  "Fiction Figures (fictionfigures.in) is an Indian online store for anime figures, action figures, collectible statues, keychains and mystery boxes. Pan-India delivery and easy UPI payment.";
 export const OG_IMAGE = { url: "/og-image.png", width: 1200, height: 630, alt: "Fiction Figures — anime figures and collectibles in India" };
 export const OPEN_GRAPH_DEFAULTS = { siteName: SITE_NAME, locale: "en_IN", type: "website" as const };
 export const LOGO_URL = `${SITE_URL}/icon-512.png`;

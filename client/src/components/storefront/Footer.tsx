@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "@/framework/Link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { Award, Box, MapPin, Phone, Clock, Truck, ShieldCheck, Mail, Sparkles } from "lucide-react";
+import { Camera, PackageCheck, Smartphone, MapPin, Phone, Clock, Truck, Mail, Sparkles } from "lucide-react";
 import { API_BASE } from "@/lib/api";
 import { useSettings } from "@/context/SettingsContext";
 
@@ -13,38 +13,24 @@ interface Category {
 
 import { useStoreCategories } from "@/lib/useStoreCategories";
 
-interface FooterProps {
-  /** The compact authenticity/packaging/delivery row. Hidden on pages whose reference has no strip. */
-  showValueStrip?: boolean;
-}
-
-export function Footer({ showValueStrip = true }: FooterProps = {}) {
+export function Footer() {
   const { categories, loading: loadingCategories } = useStoreCategories();
-  const { supportPhone, supportEmail, supportHours, storeLocation, deliveryCoverage, codEnabled } = useSettings();
+  const { supportPhone, supportEmail, supportHours, storeLocation, deliveryCoverage, codEnabled, shippingFee, freeShippingThreshold } = useSettings();
 
   return (
     <footer className="relative bg-[#060708] border-t border-white/[0.08] text-white overflow-hidden">
       <div className="ff-container relative z-10 py-10 lg:py-12 space-y-10">
-        {/* Compact value row */}
-        {showValueStrip && (
-        <ul className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 pb-8 border-b border-white/[0.08]">
+        {/* Delivery and payment terms, from the store settings and published policies */}
+        <ul className="promises" aria-label="Delivery and payment">
           {[
-            { icon: Award, title: "Find Your Favourite", text: "Figures, manga and little finds from the worlds you love." },
-            { icon: Box, title: "Collector-Safe Packaging", text: "Bubble wrap and reinforced outer boxes for mint delivery." },
-            { icon: Truck, title: "Pan-India Delivery", text: "Insured shipping with end-to-end tracking." },
+            { icon: Truck, title: "Delivery across India", text: "Usually sent within 1 to 3 business days" },
+            { icon: PackageCheck, title: `Free shipping from ₹${freeShippingThreshold}`, text: `₹${shippingFee} on smaller orders` },
+            { icon: Smartphone, title: codEnabled ? "UPI or cash on delivery" : "Pay with any UPI app", text: "Google Pay, PhonePe, Paytm or BHIM" },
+            { icon: Camera, title: "Arrived damaged?", text: "Send us photos within 48 hours" },
           ].map(({ icon: Icon, title, text }) => (
-            <li key={title} className="flex items-center gap-3">
-              <span className="w-9 h-9 rounded-full border border-white/[0.12] flex items-center justify-center shrink-0">
-                <Icon className="w-4 h-4 text-[#F5C518]" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[12px] font-semibold text-[#F7F7F5]">{title}</p>
-                <p className="text-[11px] text-[#9A9DA5] leading-snug">{text}</p>
-              </div>
-            </li>
+            <li key={title}><Icon aria-hidden /><div><strong>{title}</strong><span>{text}</span></div></li>
           ))}
         </ul>
-        )}
 
         {/* Main 4-Column Footer Navigation Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12 text-xs">
@@ -250,12 +236,18 @@ export function Footer({ showValueStrip = true }: FooterProps = {}) {
             {deliveryCoverage || "Delivering across India"}
           </div>
 
-          <div className="flex items-center space-x-2 text-[10px] font-mono uppercase tracking-wider text-[#94A3B8]">
+          <div className="flex flex-wrap items-center justify-center gap-2 text-[10px] font-mono uppercase tracking-wider text-[#94A3B8]">
             <span className="px-2.5 py-1 bg-[#121318] border border-white/10 rounded-md">UPI</span>
-            <span className="px-2.5 py-1 bg-[#121318] border border-white/10 rounded-md">Cards</span>
-            <span className="px-2.5 py-1 bg-[#121318] border border-white/10 rounded-md">Razorpay</span>
+            <span className="px-2.5 py-1 bg-[#121318] border border-white/10 rounded-md">Google Pay</span>
+            <span className="px-2.5 py-1 bg-[#121318] border border-white/10 rounded-md">PhonePe</span>
+            <span className="px-2.5 py-1 bg-[#121318] border border-white/10 rounded-md">Paytm</span>
             {codEnabled && <span className="px-2.5 py-1 bg-[#121318] border border-white/10 rounded-md">COD</span>}
           </div>
+        </div>
+
+        <div className="footer-credit">
+          <p>Designed and managed by <strong>Bharat Choudhary</strong></p>
+          <p>Want a website like this? <a href="tel:+919797494639">Contact 9797494639</a></p>
         </div>
       </div>
     </footer>

@@ -5,6 +5,7 @@ import "./app/globals.css";
 import "./app/redesign.css";
 import "./app/concept.css";
 import "./app/campaign.css";
+import "./app/home.css";
 import { App, type View } from "./framework/App";
 import { loadPage } from "./framework/pages";
 import { navigation, type NavigateOptions } from "./framework/router";

@@ -12,5 +12,5 @@ export default function JournalPage({ guide }: { guide: { title: string; intro: 
     <div className="relative aspect-[2/1] rounded-2xl overflow-hidden my-8"><Image src="/campaign/fandom-podium.webp" alt="Anime-inspired figurines arranged at different heights" fill sizes="(max-width: 800px) 100vw, 800px" className="object-cover" /></div>
     {guide.sections.map(([heading, text]) => <section key={heading}><h2>{heading}</h2><p>{text}</p></section>)}
     <Link href="/shop" className="ff-btn ff-btn-gold">Find your next collectible</Link>
-  </article></main><Footer showValueStrip={false} /></>;
+  </article></main><Footer /></>;
 }

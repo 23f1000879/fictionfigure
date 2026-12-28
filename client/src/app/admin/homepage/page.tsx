@@ -33,6 +33,7 @@ import {
 import { API_BASE, adminFetch } from "@/lib/api";
 import {
   HomepageCMSConfig,
+  DEFAULT_FIGURE_SHELF,
   DEFAULT_HOMEPAGE_CMS_CONFIG,
   DEFAULT_HOMEPAGE_SECTIONS,
   SAFE_LUCIDE_ICONS,
@@ -41,6 +42,7 @@ import {
   AnnouncementConfigItem,
   HeaderNavItemConfig,
 } from "@/types/cms";
+import { FigureShelfEditor } from "@/components/admin/FigureShelfEditor";
 import { CarouselSlideItem } from "../settings/page";
 
 interface DBProduct {
@@ -71,7 +73,7 @@ export default function AdminHomepageCMSPage() {
   const [error, setError] = useState("");
 
   const [activeTab, setActiveTab] = useState<"sections" | "announcements" | "navigation" | "seo" | "hero">("sections");
-  const [expandedSectionId, setExpandedSectionId] = useState<string | null>("categories");
+  const [expandedSectionId, setExpandedSectionId] = useState<string | null>("hero");
 
   const [uploadingField, setUploadingField] = useState<string | null>(null);
   const [productSearch, setProductSearch] = useState("");
@@ -467,9 +469,14 @@ export default function AdminHomepageCMSPage() {
                       {/* 1. HERO CAROUSEL EDITOR */}
                       {section.id === "hero" && (
                         <div className="space-y-4">
+                          <FigureShelfEditor
+                            value={{ ...DEFAULT_FIGURE_SHELF, ...cmsConfig.figureShelf }}
+                            products={dbProducts}
+                            onChange={(figureShelf) => updateConfig((prev) => ({ ...prev, figureShelf }))}
+                          />
                           <div className="p-4 bg-[#F7F7F5] border border-[#E5E5E2] flex items-center justify-between">
                             <span className="text-xs font-mono font-bold uppercase text-[#111111]">
-                              Hero slides, cinematic backgrounds &amp; collection cards
+                              Optional banner above the shelf: slides &amp; backgrounds
                             </span>
                             <Link
                               href="/admin/settings#hero"

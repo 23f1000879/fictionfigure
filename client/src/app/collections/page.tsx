@@ -76,7 +76,7 @@ export default function CollectionsPage({ categories, backdrop }: { categories: 
         </section>
       </main>
 
-      <Footer showValueStrip={false} />
+      <Footer />
     </>
   );
 }

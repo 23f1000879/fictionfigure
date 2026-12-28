@@ -13,7 +13,7 @@ function collectionMetadata(cat: any, query: PageRequest["query"]): Metadata {
   const title = `${name} — Shop Online in India`;
   const description = metaDescription(
     cat.description,
-    `Shop ${name} at Fiction Figures: anime figures, collectibles and merchandise with pan-India delivery, Cash on Delivery and UPI.`
+    `Shop ${name} at Fiction Figures: anime figures, collectibles and merchandise with pan-India delivery and easy UPI payment.`
   );
   const canonical = `/collections/${cat.slug}`;
   return {

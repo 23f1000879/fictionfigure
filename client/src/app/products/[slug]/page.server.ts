@@ -23,7 +23,7 @@ function productMetadata(product: any): Metadata {
   const title = brand === SITE_NAME ? name : `${brand} ${name}`;
   const description = metaDescription(
     product.shortDescription || product.description,
-    `Buy ${name} online in India at Fiction Figures. Pan-India delivery, Cash on Delivery and UPI.`
+    `Buy ${name} online in India at Fiction Figures. Pan-India delivery and easy UPI payment.`
   );
   const url = `/products/${product.slug}`;
   const image = product.images?.[0]?.url;
