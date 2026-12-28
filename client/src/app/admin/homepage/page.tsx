@@ -67,6 +67,7 @@ export default function AdminHomepageCMSPage() {
   const [dbCategories, setDbCategories] = useState<DBCategory[]>([]);
 
   const [isLoading, setIsLoading] = useState(true);
+  const [isLoaded, setIsLoaded] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -88,40 +89,43 @@ export default function AdminHomepageCMSPage() {
       // 1. Fetch Store Settings
       const res = await adminFetch(`${API_BASE}/admin/settings`);
       const settingsRes: {
-        success: boolean;
+        error?: string;
         settings: Record<string, string>;
         products: DBProduct[];
         carouselSlides?: CarouselSlideItem[];
       } = await res.json();
 
-      if (settingsRes.success) {
-        if (settingsRes.products) setDbProducts(settingsRes.products);
+      // The reply carries no `success` flag. Stop here on a bad one: saving after a failed load
+      // would overwrite the store's saved homepage with the defaults.
+      if (!res.ok || !settingsRes.settings) throw new Error(settingsRes.error || "Could not load the saved homepage settings.");
+      setIsLoaded(true);
 
-        // Parse Homepage CMS config JSON
-        if (settingsRes.settings?.homepage_cms_config_json) {
-          try {
-            const parsed = JSON.parse(settingsRes.settings.homepage_cms_config_json);
-            if (parsed && typeof parsed === "object") {
-              setCmsConfig((prev) => ({
-                ...DEFAULT_HOMEPAGE_CMS_CONFIG,
-                ...parsed,
-                sectionsOrder: parsed.sectionsOrder || DEFAULT_HOMEPAGE_SECTIONS,
-              }));
-            }
-          } catch (e) {}
-        }
+      if (settingsRes.products) setDbProducts(settingsRes.products);
 
-        // Parse Hero Carousel Slides
-        if (settingsRes.settings?.homepage_carousel_slides_json) {
-          try {
-            const parsedSlides = JSON.parse(settingsRes.settings.homepage_carousel_slides_json);
-            if (Array.isArray(parsedSlides)) {
-              setHeroSlides(parsedSlides);
-            }
-          } catch (e) {}
-        } else if (settingsRes.carouselSlides && settingsRes.carouselSlides.length > 0) {
-          setHeroSlides(settingsRes.carouselSlides);
-        }
+      // Parse Homepage CMS config JSON
+      if (settingsRes.settings?.homepage_cms_config_json) {
+        try {
+          const parsed = JSON.parse(settingsRes.settings.homepage_cms_config_json);
+          if (parsed && typeof parsed === "object") {
+            setCmsConfig((prev) => ({
+              ...DEFAULT_HOMEPAGE_CMS_CONFIG,
+              ...parsed,
+              sectionsOrder: parsed.sectionsOrder || DEFAULT_HOMEPAGE_SECTIONS,
+            }));
+          }
+        } catch (e) {}
+      }
+
+      // Parse Hero Carousel Slides
+      if (settingsRes.settings?.homepage_carousel_slides_json) {
+        try {
+          const parsedSlides = JSON.parse(settingsRes.settings.homepage_carousel_slides_json);
+          if (Array.isArray(parsedSlides)) {
+            setHeroSlides(parsedSlides);
+          }
+        } catch (e) {}
+      } else if (settingsRes.carouselSlides && settingsRes.carouselSlides.length > 0) {
+        setHeroSlides(settingsRes.carouselSlides);
       }
 
       // 2. Fetch Categories
@@ -135,7 +139,7 @@ export default function AdminHomepageCMSPage() {
         }
       }
     } catch (err: any) {
-      setError(err.message || "Failed to load homepage CMS settings.");
+      setError(`${err.message || "Failed to load homepage CMS settings."} Reload the page before making changes.`);
     } finally {
       setIsLoading(false);
     }
@@ -303,7 +307,7 @@ export default function AdminHomepageCMSPage() {
 
           <button
             onClick={handleSaveChanges}
-            disabled={saving}
+            disabled={saving || !isLoaded}
             className="px-6 py-2.5 bg-[#111111] hover:bg-[#2A2A2A] text-white text-xs font-bold uppercase tracking-wider flex items-center space-x-2 transition-colors disabled:opacity-50"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
@@ -476,13 +480,13 @@ export default function AdminHomepageCMSPage() {
                           />
                           <div className="p-4 bg-[#F7F7F5] border border-[#E5E5E2] flex items-center justify-between">
                             <span className="text-xs font-mono font-bold uppercase text-[#111111]">
-                              Optional banner above the shelf: slides &amp; backgrounds
+                              Optional extra banner (not the figures above)
                             </span>
                             <Link
                               href="/admin/settings#hero"
                               className="text-xs font-mono text-[#111111] underline hover:text-[#D4AF37]"
                             >
-                              Edit in Settings → Hero Carousel
+                              Edit banner in Settings
                             </Link>
                           </div>
                         </div>

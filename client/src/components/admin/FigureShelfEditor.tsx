@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import Image from "@/framework/Image";
+import { API_BASE } from "@/lib/api";
+import { pickShelf } from "@/server/homePicks";
 import type { FigureShelfConfig } from "@/types/cms";
 
 const MAX_FIGURES = 12;
@@ -17,11 +19,29 @@ function Thumb({ product }: { product: Product }) {
 
 export function FigureShelfEditor({ value, products, onChange }: Props) {
   const [search, setSearch] = useState("");
+  const [loadingCurrent, setLoadingCurrent] = useState(false);
+  const [problem, setProblem] = useState("");
   const ids = value.selectedProductIds;
   const setIds = (selectedProductIds: string[]) => onChange({ ...value, selectedProductIds });
   const chosen = ids.map((id) => products.find((product) => product.id === id)).filter((product): product is Product => Boolean(product));
   const query = search.trim().toLowerCase();
-  const matches = products.filter((product) => !ids.includes(product.id) && product.name.toLowerCase().includes(query)).slice(0, 8);
+  const matches = products.filter((product) => !ids.includes(product.id) && product.name.toLowerCase().includes(query));
+
+  // Fills the list with the automatic line-up, so single figures can be removed or moved.
+  const editCurrent = async () => {
+    setLoadingCurrent(true);
+    setProblem("");
+    try {
+      const res = await fetch(`${API_BASE}/products?limit=100`);
+      const picked = pickShelf((await res.json()).products || [], [], MAX_FIGURES).map((product) => product.id);
+      if (!picked.length) throw new Error();
+      setIds(picked);
+    } catch {
+      setProblem("Could not load the current figures. Please try again.");
+    } finally {
+      setLoadingCurrent(false);
+    }
+  };
 
   const move = (id: string, by: number) => {
     // Work on the visible list, so products deleted since the last save don't leave gaps.
@@ -60,6 +80,10 @@ export function FigureShelfEditor({ value, products, onChange }: Props) {
         <p className="text-xs text-[#6B6B6B] mb-3">
           {chosen.length ? "The first one is at the front when the page opens. Sold-out figures are hidden until they are back in stock." : "Nothing chosen, so the store picks in-stock figures from each category by itself. Add products below to choose your own."}
         </p>
+        {!chosen.length && <div className="mb-4">
+          <button type="button" onClick={editCurrent} disabled={loadingCurrent} className="px-4 py-2.5 border border-[#111111] text-xs font-bold disabled:opacity-50">{loadingCurrent ? "Loading..." : "Edit the figures showing now"}</button>
+          {problem && <p role="alert" className="text-xs text-[#A83232] mt-2">{problem}</p>}
+        </div>}
         {chosen.length > 0 && <ol className="border border-[#E5E5E2] divide-y divide-[#E5E5E2] mb-3">
           {chosen.map((product, index) => (
             <li key={product.id} className="flex items-center gap-3 p-2">
@@ -73,10 +97,11 @@ export function FigureShelfEditor({ value, products, onChange }: Props) {
         </ol>}
         {chosen.length > 0 && <button type="button" onClick={() => setIds([])} className="text-xs underline mb-4">Clear all and choose automatically</button>}
 
+        {chosen.length >= MAX_FIGURES && <p className="text-xs text-[#6B6B6B]">The shelf is full. Remove a figure to add another.</p>}
         {chosen.length < MAX_FIGURES && <>
           <label htmlFor="shelf-search" className={label}>Add a product</label>
           <input id="shelf-search" type="search" placeholder="Search by name" value={search} onChange={(event) => setSearch(event.currentTarget.value)} className={input} />
-          {query && <ul className="border border-t-0 border-[#E5E5E2] divide-y divide-[#E5E5E2]">
+          <ul className="border border-t-0 border-[#E5E5E2] divide-y divide-[#E5E5E2] max-h-80 overflow-y-auto">
             {matches.map((product) => (
               <li key={product.id}>
                 <button type="button" onClick={() => setIds([...chosen.map((item) => item.id), product.id])} className="w-full flex items-center gap-3 p-2 text-left hover:bg-[#F7F7F5]">
@@ -84,8 +109,8 @@ export function FigureShelfEditor({ value, products, onChange }: Props) {
                 </button>
               </li>
             ))}
-            {!matches.length && <li className="p-3 text-xs text-[#6B6B6B]">No matching products.</li>}
-          </ul>}
+            {!matches.length && <li className="p-3 text-xs text-[#6B6B6B]">{products.length ? "No matching products." : "The product list did not load. Reload the page."}</li>}
+          </ul>
           <p className="text-xs text-[#6B6B6B] mt-2">Photos with a plain black background look best here.</p>
         </>}
       </div>

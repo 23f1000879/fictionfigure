@@ -818,10 +818,10 @@ export default function AdminSettingsPage() {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-[#E5E5E2] pb-3 gap-3">
               <div>
                 <h3 className="font-semibold uppercase tracking-wider text-[#111111] text-sm">
-                  4. HOMEPAGE HERO & COLLECTION CAROUSEL CMS
+                  4. OPTIONAL BANNER ABOVE THE FIGURE SHELF
                 </h3>
                 <p className="text-[11px] text-[#6B6B6B] mt-0.5">
-                  Manage the homepage horizontal collection carousel slides, imagery, titles, and CTA link destinations.
+                  Extra promotional slides, shown only when switched on. To add or remove the turning figures, go to <a href="/admin/homepage" className="underline font-semibold">Homepage CMS</a>.
                 </p>
               </div>
               <div className="flex items-center space-x-3">
